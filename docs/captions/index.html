@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3lo3L9N+9wriU/f5X31ZhNRnH2D5LpYiR02A1KivkNM='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; media-src blob:; object-src 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>对轴 · SRT 字幕时间调整、双语合并与 VTT 转换 | 拾页工坊</title>
+<meta name="description" content="字幕慢半秒？在本机批量提前或延后 SRT / WebVTT，合并时间一致的两份字幕，配本地视频预览，下载双语文件。免费，无需登录。">
+<link rel="canonical" href="https://nnnaughtydog.github.io/shiye-lab/captions/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232d2957'/%3E%3Cpath fill='%23c9f39a' d='M6 9h20v5H6zm4 9h16v5H10z'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--ink:#252243;--sub:#625e78;--line:#dedde8;--violet:#5b45bc;--green:#d5f897;--bg:#f6f5fb}
+body{margin:auto;width:min(92%,1150px);background:var(--bg);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}
+button,a,input,textarea{font:inherit;color:inherit}button,a{font-weight:600;cursor:pointer}a{text-decoration:none}a:hover,.link:hover{text-decoration:underline}button{background:white;border:1px solid var(--line);border-radius:11px;padding:10px 15px}button:hover:not(:disabled){border-color:var(--violet)}button:disabled{opacity:.52;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #9379ed;outline-offset:3px}
+[hidden]{display:none!important}.space{flex:1}
+header,footer,.hero,.sample,.row,.step,.outputs,h2,.brand{display:flex;align-items:center;gap:14px}
+header{height:73px;border-bottom:1px solid var(--line)}
+.brand{font-size:20px;gap:10px;font-weight:750}.flag,small,footer,details{color:var(--sub)}
+.flag{font-size:14px;border-left:1px solid var(--line);padding-left:16px}
+#offline,.link{font-size:14px;color:var(--violet)}.link{background:none;border:none;padding:0}
+.hero,.row,.step,footer{justify-content:space-between}
+.hero{margin:37px auto 28px}.eyebrow{font:700 12px Consolas,monospace;letter-spacing:1.55px;color:var(--violet)}
+h1{font-size:clamp(34px,4vw,47px);letter-spacing:-.04em;margin:8px 0 6px;line-height:1.3}
+em{font-style:normal;color:var(--violet)}.hero p{margin:0;color:var(--sub);font-size:16px}
+#sample{background:var(--green);border:1px solid #b5d77f}#sample:hover{background:#c9ef81}
+.grid{display:grid;grid-template-columns:0.87fr 1.13fr;gap:23px}
+.panel,.preview{min-width:0;background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 6px 26px #35305c05}
+h2{font-size:18px;margin:0;line-height:1.7;gap:10px}
+i{font-style:normal;border-radius:8px;display:grid;place-items:center;background:#ede9fe;color:var(--violet);width:27px;height:27px;font-size:15px}
+.file{display:flex;width:100%;gap:8px;justify-content:space-between;align-items:center;margin-top:12px;padding:19px 15px;border:1.5px dashed #c5bedf;background:#faf9ff;text-align:left;color:#493b8b}
+.file span{color:var(--sub);font-size:13px;font-weight:400;white-space:nowrap}.file b{overflow-wrap:anywhere}
+.file.over,.file.filled{background:#efebff;border-color:#9382ce;border-style:solid}
+#bilingual{margin-top:11px;font-size:14px}input[type=checkbox]{accent-color:var(--violet);vertical-align:-2px;margin:0 6px 0 0}
+.divider{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.step{margin:14px 0 8px;gap:8px}.step label{flex:1;text-align:center;white-space:nowrap}
+.step button{font-size:14px;padding:10px 12px;background:#f6f4ff;color:#4b399c;white-space:nowrap}
+input[type=number]{border:1px solid var(--line);border-radius:8px;width:calc(100% - 24px);text-align:center;min-height:44px;font:700 18px Consolas,monospace;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+.note,.note button,#status{font-size:13px;color:var(--sub)}#status{margin-top:17px;color:#226141;min-height:22px}#status.error{color:#aa371e;font-weight:600}
+.outputs{margin-top:11px;gap:10px}.outputs button{flex:1;padding:13px 10px}.primary{background:var(--violet);border-color:var(--violet);color:white}.primary:hover{background:#483599}
+#player{margin-top:12px;position:relative;display:grid;place-items:center;width:100%;height:220px;border-radius:15px;background:radial-gradient(ellipse at 82% 5%,#463d75 0%,transparent 65%),#24213e;color:#fff;overflow:hidden}
+#empty{text-align:center;padding:15px}
+#empty b,#empty small{display:block;color:white}#empty small{opacity:.79;font-size:13px}
+#empty span{display:inline-block;font:700 20px/1.3 Consolas,monospace;letter-spacing:1px;color:var(--green);border:2px solid currentColor;border-radius:7px;padding:0 6px;margin-bottom:12px}
+#overlay{position:absolute;max-height:90%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:500;line-height:1.65;font-size:17px;width:91%;text-align:center;color:#fff}
+#video{width:100%;height:220px;background:black}
+#video:not([hidden])+#overlay{pointer-events:none;bottom:52px;font-size:14px;max-height:67%;background:#000a;border-radius:7px;padding:3px}
+.assist{flex-wrap:wrap;font-size:14px;margin:16px 0 10px;gap:7px}
+.assist small{font-size:13px}
+#list{height:154px;overflow:auto;scrollbar-width:thin}
+#list:empty{border:1px dashed var(--line);border-radius:12px;background:repeating-linear-gradient(90deg,transparent 0 17px,#edeaf5 17px 18px) top/100% 11px no-repeat,linear-gradient(90deg,#ede9ff 0 24%,transparent 24% 25%,#ede9ff 25% 60%,transparent 60% 61%,#ede9ff 61% 100%) 50% 40%/94% 24px no-repeat,linear-gradient(90deg,#edf4df 0 24%,transparent 24% 25%,#edf4df 25% 60%,transparent 60% 61%,#edf4df 61% 100%) 50% 65%/94% 24px no-repeat}
+.cue{display:grid;text-align:left;grid-template-columns:106px 1fr;width:100%;padding:12px 9px;gap:4px;border:1px solid transparent;font-size:14px;font-weight:400}
+.cue time{color:var(--violet);font:14px/1.65 Consolas,monospace;overflow-wrap:anywhere}.cue span{overflow-wrap:anywhere;white-space:pre-line}.cue.overlap time{color:#a6361f}.cue.active{background:#f3f1fe}
+details,footer{margin-top:24px;font-size:14px}summary{cursor:pointer;font-weight:600}
+footer{padding:18px 0 28px;border-top:1px solid var(--line);font-size:13px}
+dialog{border:none;border-radius:17px;padding:25px;color:var(--ink);width:min(500px,90%)}dialog::backdrop{background:#19143b85}textarea{width:100%;padding:10px;resize:vertical;margin-bottom:10px}
+@media(max-width:980px){.grid{gap:14px;grid-template-columns:1fr 1.1fr}.panel,.preview{padding:17px}.file{flex-direction:column;align-items:flex-start;gap:1px;padding:13px 15px}.step button{padding:9px 7px}.cue{display:block}.cue time{display:block}}
+@media(max-width:810px){body{max-width:595px}.hero{margin:28px 0 20px;align-items:start;flex-direction:column}.hero p{font-size:15px}.grid{grid-template-columns:minmax(0,1fr)}.panel,.preview{padding:17px}header{gap:10px;height:64px}.step{gap:6px}.step button{font-size:13px}.outputs button{font-size:14px}.brand{font-size:18px}.flag{padding-left:10px;font-size:13px}#offline{font-size:13px}.sample{gap:19px}#sample{font-size:14px;padding:8px 14px}#list{height:auto;max-height:310px}#list:empty{height:80px}}
+@media(max-width:385px){.flag{display:none}.step{display:grid;grid-template-columns:auto minmax(0,1fr) auto}.step button{padding:9px 5px}input[type=number]{font-size:14px}h2{font-size:16px}.row .link{font-size:13px}.outputs button{padding:10px 4px}}</style>
+</head><body>
+<header><a href="https://nnnaughtydog.github.io/shiye-lab/" class="brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#302b53"/><path d="M8 11h20M12 19h16M8 26h13" stroke="#d7f79a" stroke-width="4" stroke-linecap="round"/></svg>拾页工坊</a>
+<span class="flag">字幕工具</span><span class="space"></span><a id="offline" href="./index.html" download="Shiye-Captions.html">下载离线版 ↓</a></header>
+<main>
+<section class="hero"><div><div class="eyebrow">01 &nbsp; / &nbsp; SUBTITLE SYNC</div>
+<h1>字幕慢了<em>半秒？</em></h1>
+<p>调好时间，顺手合并双语字幕。文件只在本机处理。</p></div>
+<div class="sample"><button id="sample">用中英示例试试 ↗</button><button id="clear" class="link">清空</button></div></section>
+<div class="grid">
+<section class="panel"><div class="row"><h2><i>1</i>导入字幕</h2><button class="link" id="paste">粘贴主字幕</button></div>
+<button id="first" class="file"><b>＋ 选择或拖入主字幕</b><span>SRT / VTT · UTF-8</span></button>
+<input type="file" id="one" accept=".srt,.vtt" hidden>
+<button id="second" class="file"><b>＋ 添加第二语言</b><span>可选 · 与主字幕逐条配对</span></button>
+<input type="file" id="two" accept=".srt,.vtt" hidden>
+<div class="row" id="bilingual" hidden><label><input id="swap" type="checkbox">第二语言在上</label><button class="link" id="remove">移除第二份</button></div>
+<h2 class="divider"><i>2</i>调整时间</h2>
+<div class="step"><button id="early">提前 0.5 秒</button><label><input aria-label="偏移秒数" id="delay" type="number" step=".001" min="-3600" max="3600" value="0"> 秒</label><button id="late">延后 0.5 秒</button></div>
+<div class="row note"><span>负数提前，正数延后</span><button class="link" id="zero">归零</button></div>
+<div id="status" role="status"></div>
+<div class="outputs"><button id="srt" class="primary" disabled>下载 SRT ↓</button><button id="vtt" disabled>下载 VTT ↓</button></div>
+</section>
+<section class="preview"><div class="row"><h2>同步预览</h2><button class="link" id="chooseVideo">添加本地视频</button><input id="videoFile" type="file" accept="video/*" hidden></div>
+<div id="player"><div id="empty"><span>CC</span><b>字幕会显示在这里</b><small>可先用文字预览，也可以加入视频对时</small></div>
+<video id="video" playsinline controls preload="metadata" hidden></video>
+<div id="overlay" hidden></div></div>
+<div class="row assist"><b id="counter">等待导入</b><small id="msg">无需上传视频</small><button class="link" id="unload" hidden>移除视频</button></div>
+<div id="list" aria-label="点击字幕查看对应时间"></div>
+</section></div>
+<details><summary>支持哪些格式，怎样避免错配？</summary>
+<p>每份上限 5 MB、300 万字符、10,000 段。只支持 UTF-8 编码的基础 SRT 和 WebVTT。会重编序号，不处理定位、非数字标识、样式块与复杂 WebVTT 元数据。正文按文本保留。导出后请在目标播放器中试播。</p>
+<p>双语模式按顺序逐段匹配，要求两边条数相等，且各段起止时间分别相差不超过 100 毫秒。合并采用主字幕的时间，随后整体调整。此工具不做翻译。部分移到零秒前的字幕会截短并提示，整句移出范围会停止导出。重叠会标出，预览以最后开始的一段为准。</p>
+<p>视频在本机浏览器播放，不上传、不转码，不会把文字永久压入视频。文件是否可播放取决于浏览器支持。选用视频时请使用本地媒体文件。清空或刷新会移除选择，不会更改原文件。示例是虚构数据。离线文件中的外部导航链接会打开网站。</p>
+</details>
+</main><footer><span>对轴 1.0　·　拾页工坊</span><a target="_blank" rel="noopener noreferrer" href="https://github.com/NNNaughtyDog/shiye-lab">GitHub ↗</a></footer>
+<dialog id="entry"><h2>粘贴主字幕</h2><p>包含时间码和文字，每段以空行分隔。</p><textarea id="input" aria-label="SRT 或 VTT 内容" rows="9" spellcheck="false" maxlength="3000000"></textarea><div class="row"><button id="cancel">取消</button><button class="primary" id="apply">读取字幕</button></div></dialog>
+<script>/* Treat captions as text only. No uploading, HTML rendering, or external dependencies. */
+const Caption=(()=>{
+  function ms(text){
+    const m=/^(?:(\d{2,3}):)?([0-5]\d):([0-5]\d)[.,](\d{3})$/.exec(text);
+    if(!m)throw Error('时间码无效，请使用 00:01:02,300 或 01:02.300。');
+    return ((Number(m[1]||0)*60+Number(m[2]))*60+Number(m[3]))*1000+Number(m[4]);
+  }
+  const pad=(n,k=2)=>String(Math.floor(n)).padStart(k,'0');
+  function clock(t,vtt=false){
+    return pad(t/3600000)+':'+pad(t/60000%60)+':'+pad(t/1000%60)+(vtt?'.':',')+pad(t%1000,3);
+  }
+  function parse(raw){
+    let s=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim();
+    if(!s)throw Error('没有读到字幕。请选择 SRT 或 WebVTT 文件。');
+    if(s.length>3000000)throw Error('文本过长，请分段后再试。');
+    const parts=s.split(/\n[ \t]*\n+/);
+    const vtt=/^WEBVTT(?:[ \t]|$)/.test(parts[0]);
+    if(vtt){
+      if(parts[0].includes('\n'))throw Error('仅支持基础 WebVTT。请检查文件头和第一条字幕之间的空行。');
+      parts.shift();
+    }
+    if(!parts.length)throw Error('未找到字幕条目。');
+    if(parts.length>10000)throw Error('最多处理 10,000 条，请拆分字幕。');
+    return parts.map((p,i)=>{
+      const lines=p.trim().split('\n');
+      if(/^(NOTE|STYLE|REGION)\b/.test(lines[0]))throw Error('暂不支持 WebVTT 的备注、样式或区域块。请先另存为基础字幕。');
+      if(/^\d+$/.test(lines[0].trim()))lines.shift();
+      const f=lines.shift().trim().match(/^(\S+)\s+-->\s+(\S+)$/);
+      if(!f)throw Error('第 '+(i+1)+' 段时间行不受支持，请检查时间、空行和定位设置。');
+      let a,b;
+      try{a=ms(f[1]);b=ms(f[2])}catch(e){throw Error('第 '+(i+1)+' 段时间不正确。'+e.message)}
+      if(b<=a)throw Error('第 '+(i+1)+' 段结束时间应晚于开始时间。');
+      if(!lines.join('').trim()||lines.some(s=>s.includes('-->')))throw Error('第 '+(i+1)+' 段缺少正文或分隔空行。');
+      return {a,b,t:lines.join('\n')};
+    });
+  }
+  function compile(source,other,delta,flip=false){
+    if(!Number.isInteger(delta)||Math.abs(delta)>3600000)throw Error('可调整范围为前后 3600 秒，精确到毫秒。');
+    if(other&&other.length!==source.length)throw Error('两份字幕条数不一致，已停止合并。请先对齐两份字幕的分段。');
+    let overlaps=0,clipped=0,prevEnd=0;
+    const cues=source.map((r,i)=>{
+      const alt=other?.[i];
+      if(alt&&(Math.abs(alt.a-r.a)>100||Math.abs(alt.b-r.b)>100))throw Error('第 '+(i+1)+' 段的两种语言时间相差超过 100 毫秒，已停止合并。');
+      const a=r.a+delta,b=r.b+delta;
+      if(b<=0||b>=3600000000)throw Error('第 '+(i+1)+' 段会超出有效时间范围，请缩小偏移。原字幕未改动。');
+      if(a<0)clipped++;
+      if(i&&r.a<source[i-1].a)throw Error('第 '+(i+1)+' 段时间倒序。请先检查原稿。');
+      const overlap=prevEnd>Math.max(a,0);
+      if(overlap)overlaps++;
+      prevEnd=Math.max(prevEnd,b);
+      return {a:Math.max(a,0),b,t:!alt?r.t:(flip?alt.t+'\n'+r.t:r.t+'\n'+alt.t),overlap};
+    });
+    return {cues,overlaps,clipped};
+  }
+  function encode(cues,vtt){
+    const rows=cues.map((r,i)=>(vtt?'':i+1+'\n')+clock(r.a,vtt)+' --> '+clock(r.b,vtt)+'\n'+r.t).join('\n\n');
+    return (vtt?'WEBVTT\n\n':'\ufeff')+rows+'\n';
+  }
+  return {clock,parse,compile,encode};
+})();
+if(typeof module!=='undefined')module.exports=Caption;
+;
+(()=>{
+const $=s=>document.getElementById(s),vid=$('video'), demo=["1\n00:00:00,000 --> 00:00:03,000\nCodex 侧栏里找不到对话？先看本地这两个目录。\n\n2\n00:00:03,000 --> 00:00:07,500\nWindows 按 Win + E，在地址栏输入 %USERPROFILE%\\.codex，再按回车。\n\n3\n00:00:07,500 --> 00:00:12,000\n常用记录看 sessions，归档记录看 archived_sessions。\n\n4\n00:00:12,000 --> 00:00:16,500\n先复制一份日志。用文本编辑器打开副本，按 Ctrl + F 搜原话。\n\n5\n00:00:16,500 --> 00:00:20,500\n文件多时，可以用拾页离线版。只选会话子目录。\n\n6\n00:00:20,500 --> 00:00:24,000\n试着搜一句里的关键词，比如“读书会”。\n\n7\n00:00:24,000 --> 00:00:28,000\n示例里，读书会改到了周六下午三点。\n\n8\n00:00:28,000 --> 00:00:32,000\n点“导出 MD”保存文字。分享前再检查隐私。\n\n9\n00:00:32,000 --> 00:00:36,000\n只能读仍在本地的记录，无法恢复已删除的内容或侧栏。","1\n00:00:00,000 --> 00:00:03,000\nMissing a Codex chat? Check two local folders first.\n\n2\n00:00:03,000 --> 00:00:07,500\nPress Win + E. Open %USERPROFILE%\\.codex in the address bar.\n\n3\n00:00:07,500 --> 00:00:12,000\nCheck sessions for regular logs and archived_sessions for archived ones.\n\n4\n00:00:12,000 --> 00:00:16,500\nMake a copy of the log. Open it in a text editor and press Ctrl + F.\n\n5\n00:00:16,500 --> 00:00:20,500\nFor many files, open Shiye offline and select just a sessions subfolder.\n\n6\n00:00:20,500 --> 00:00:24,000\nSearch for a word you remember. Here, 读书会 means “book club”.\n\n7\n00:00:24,000 --> 00:00:28,000\nFound it. The book club now meets at 3 PM on Saturday.\n\n8\n00:00:28,000 --> 00:00:32,000\nClick 导出 MD to save the text. Check the file for private details before sharing.\n\n9\n00:00:32,000 --> 00:00:36,000\nThis reads existing local logs. It cannot restore deleted files or the sidebar."];
+let tracks=[null,null],files=['',''],result=null,videoUrl='',selected=-1,rendered=0,generation=0;
+const lock=v=>{for(const k of ['srt','vtt'])$(k).disabled=v};
+const make=(tag,txt)=>{const a=document.createElement(tag);a.textContent=txt;return a};
+function stop(message){
+  result=null;selected=-1;lock(true);
+  $('status').classList.add('error');$('status').textContent=message;
+  $('list').replaceChildren();$('counter').textContent='待检查';$('overlay').textContent='';$('overlay').hidden=true;$('empty').hidden=!!videoUrl;
+}
+function labels(){
+  ['first','second'].forEach((id,i)=>{
+    const a=$(id);
+    a.classList.toggle('filled',!!tracks[i]);
+    a.children[0].textContent=tracks[i]?files[i]:i?'＋ 添加第二语言':'＋ 选择或拖入主字幕';
+    a.children[1].textContent=tracks[i]?tracks[i].length+' 段 · 点此替换':i?'可选 · 与主字幕逐条配对':'SRT / VTT · UTF-8';
+  });
+  $('bilingual').hidden=!tracks[1];
+}
+function choose(idx,jump){
+  if(!result)return;
+  const r=result.cues[idx];
+  if(jump&&r&&videoUrl&&Number.isFinite(vid.duration)){
+    if(r.a/1000>vid.duration){$('msg').textContent='这段超出视频时长';return}
+    vid.currentTime=r.a/1000;
+  }
+  if(idx===selected)return;
+  $('list').querySelector('.active')?.classList.remove('active');
+  selected=idx;
+  $('list').children[idx]?.classList.add('active');
+  $('overlay').textContent=r?r.t:'';
+  $('overlay').hidden=!r;
+}
+function appendRows(){
+  $('more')?.remove();
+  const frag=document.createDocumentFragment(),rows=result.cues;
+  const end=Math.min(rendered+100,rows.length);
+  for(;rendered<end;rendered++){
+    const i=rendered,r=rows[i],button=make('button','');
+    button.className='cue'+(r.overlap?' overlap':'')+(selected===i?' active':'');
+    button.append(make('time',Caption.clock(r.a,true)+(r.overlap?' · 重叠':'')),make('span',r.t));
+    button.onclick=()=>choose(i,true);frag.append(button);
+  }
+  if(rendered<rows.length){const b=make('button','再看 100 段');b.id='more';b.onclick=appendRows;frag.append(b)}
+  $('list').append(frag);
+}
+function sync(){
+  if(!videoUrl||!result)return;
+  const t=Math.round(vid.currentTime*1000),rows=result.cues;
+  let lo=0,hi=rows.length;
+  while(lo<hi){const middle=(hi+lo)>>1;if(rows[middle].a<=t)lo=middle+1;else hi=middle}
+  let idx=lo-1;
+  while(idx>=0&&rows[idx].b<=t)idx--;
+  choose(idx,false);
+}
+function refresh(){
+  labels();lock(true);selected=-1;result=null;rendered=0;
+  $('list').replaceChildren();$('counter').textContent='等待导入';$('status').classList.remove('error');
+  $('overlay').hidden=true;$('overlay').textContent='';$('empty').hidden=!!videoUrl;
+  $('status').textContent='导入主字幕后即可下载。';
+  if(!tracks[0])return;
+  try{
+    const v=$('delay').valueAsNumber;
+    if(!Number.isFinite(v)||!$('delay').validity.valid)throw Error('请输入 −3600 至 3600 秒，保留至多三位小数。');
+    result=Caption.compile(tracks[0],tracks[1],Math.round(v*1000),$('swap').checked);
+    const {overlaps,clipped,cues}=result,warning=[];
+    if(overlaps)warning.push(overlaps+' 段重叠');
+    if(clipped)warning.push(clipped+' 段从零秒截起');
+    $('status').classList.toggle('error',!!warning.length);
+    $('status').textContent=warning.length?'请复核，'+warning.join('，')+'。':(tracks[1]?'两份时间轴吻合，已按主字幕合并。':'时间检查通过。');
+    $('counter').textContent=cues.length+' 段'+(tracks[1]?' · 双语':'')+'　'+Caption.clock(cues.at(-1).b,true);
+    appendRows();$('empty').hidden=true;
+    if(videoUrl)sync();else choose(0,false);
+    lock(false);
+  }catch(e){stop(e.message)}
+}
+function safeSet(i,txt,name){
+  try{
+    tracks[i]=Caption.parse(txt);files[i]=name;
+    if(!i){tracks[1]=null;files[1]='';$('delay').value='0';$('swap').checked=false}
+    refresh();return true
+  }catch(e){
+    tracks[i]=null;files[i]='';labels();stop(e.message);return false;
+  }
+}
+async function load(i,f){
+  if(!f)return;
+  const id=++generation;
+  if(f.size>5000000||!/\.(srt|vtt)$/i.test(f.name)){stop('请选小于等于 5 MB 的 SRT 或 VTT 文件。');return}
+  lock(true);
+  try{
+    const text=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+    if(id===generation)safeSet(i,text,f.name);
+  }catch(e){if(id===generation)stop('文件读取失败，请确认已使用 UTF-8 编码。')}
+}
+for(const [i,name] of ['first','second'].entries()){
+ const a=$(name),b=$(i?'two':'one');
+ a.onclick=()=>{if(i&&!tracks[0]){stop('请先选择主字幕，再添加第二语言。');return}b.click()};
+ b.onchange=()=>{load(i,b.files[0]);b.value=''};
+ a.ondragover=e=>{e.preventDefault();a.classList.add('over')};
+ a.ondragleave=()=>a.classList.remove('over');
+ a.ondrop=e=>{e.preventDefault();a.classList.remove('over');if(i&&!tracks[0])return stop('请先导入主字幕。');load(i,e.dataTransfer.files[0])};
+}
+function unload(){
+  if(videoUrl){vid.pause();vid.removeAttribute('src');vid.load();URL.revokeObjectURL(videoUrl);videoUrl=''}
+  vid.hidden=true;$('unload').hidden=true;$('msg').textContent='无需上传视频';$('empty').hidden=!!result;
+  if(result)choose(0,false)
+}
+$('unload').onclick=unload;
+$('chooseVideo').onclick=()=>$('videoFile').click();
+$('videoFile').onchange=()=>{
+ const f=$('videoFile').files[0];$('videoFile').value='';
+ if(!f)return;unload();
+ if(!/^video\//.test(f.type)&&!/\.(webm|mov|mp4|m4v)$/i.test(f.name)){$('msg').textContent='请选本地视频文件';return}
+ videoUrl=URL.createObjectURL(f);vid.src=videoUrl;vid.hidden=false;
+ $('unload').hidden=false;$('empty').hidden=true;$('msg').textContent='读取中…';
+};
+vid.onloadedmetadata=()=>{$('msg').textContent='本地视频 · '+Math.round(vid.duration)+' 秒';sync()};
+vid.onerror=()=>{if(videoUrl){unload();$('msg').textContent='当前视频无法播放，请换用 MP4'}};
+vid.ontimeupdate=vid.onseeked=sync;
+$('early').onclick=()=>shift(-.5);$('late').onclick=()=>shift(.5);$('zero').onclick=()=>{$('delay').value='0';refresh()};
+function shift(step){$('delay').value=String(Math.round((($('delay').valueAsNumber||0)+step)*1000)/1000);refresh()}
+$('delay').oninput=refresh;$('swap').onchange=refresh;
+$('remove').onclick=()=>{generation++;tracks[1]=null;refresh()};
+function clear(){
+ generation++;unload();$('delay').value='0';$('swap').checked=false;
+ $('input').value='';tracks=[null,null];files=['',''];refresh();
+}
+$('clear').onclick=clear;
+$('sample').onclick=()=>{
+ clear();safeSet(0,demo[0],'示例 · 中文.srt');safeSet(1,demo[1],'示例 · English.srt')
+};
+$('paste').onclick=()=>$('entry').showModal();
+$('cancel').onclick=()=>$('entry').close();
+$('apply').onclick=()=>{generation++;const ok=safeSet(0,$('input').value,'粘贴的字幕');if(ok)$('input').value='';$('entry').close()};
+function save(vtt){
+ if(!result)return;
+ const data=Caption.encode(result.cues,vtt),link=document.createElement('a');
+ const url=URL.createObjectURL(new Blob([data],{type:vtt?'text/vtt;charset=utf-8':'application/x-subrip;charset=utf-8'}));
+ link.href=url;link.download='Shiye-'+(tracks[1]?'dual':'sync')+(vtt?'.vtt':'.srt');link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),20000)
+}
+$('srt').onclick=()=>save(false);$('vtt').onclick=()=>save(true);
+$('offline').hidden=location.protocol==='file:';refresh();
+})();</script></body></html>
