@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QP9+/Ad8UfuvqCsnS4gDg37b91hEKCLSEcRN8+8xxc4='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="免费把待发货订单转为按规格和货位汇总的拣货单，按单核对装包。支持表格粘贴、CSV、TSV、打印和离线使用。Local CSV pick list and packing checklist.">
+<title>拣货簿 · 订单汇总与装包核对 | 拾页工坊</title>
+<link rel="canonical" href="https://nnnaughtydog.github.io/shiye-lab/picklist/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231a443d'/%3E%3Cpath d='M7 13l13-6 13 6v14l-13 6-13-6z' fill='%23ffac65'/%3E%3Cpath d='M7 13l13 6 13-6M20 19v14M14 10l13 6' stroke='%231a443d' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--ink:#172f2a;--sub:#576c65;--brand:#17624f;--border:#dce4dd;--paper:#f6f7f1;--tint:#edf5ee;--focus:#bc570f;--radius:18px}
+html{scroll-padding-top:14px}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+[hidden],#printout{display:none!important}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,3.2vw,41px);line-height:1.28;letter-spacing:-.034em}h2{font-size:20px;line-height:1.45;letter-spacing:-.02em}h3{font-size:16px}
+input,button,textarea,select{font:inherit;color:inherit}button,.btn,a{color:inherit;text-decoration:none}
+button,.btn,summary,input[type=checkbox],select{cursor:pointer}
+i{display:inline-flex;flex-shrink:0}i svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:white;border:1px solid #d2dcd4;border-radius:10px;font-size:14px;font-weight:600;line-height:1.35;min-height:37px;padding:8px 13px;transition:background .15s,border-color .15s}
+button:hover,.btn:hover{border-color:#a1bbab;background:#f2f7f3}
+button:disabled{opacity:.52;cursor:default}
+button.bare,button.link{border:0;background:transparent;padding:4px 0;min-height:30px}
+button.link{font-size:13px;font-weight:600;color:var(--brand);gap:4px}button.link i svg{width:15px;height:15px}
+button.bare:hover,button.link:hover,a:not(.btn):hover{text-decoration:underline;text-underline-offset:4px}
+button.primary{background:#185c4a;color:#fff;border:1px solid #185c4a;min-height:47px;font-size:16px;font-weight:650}button.primary:hover{background:#154f40}
+:focus-visible{outline:3px solid #df823b;outline-offset:3px}
+input[type=checkbox]{appearance:none;display:inline-grid;place-items:center;flex:none;margin:0;width:19px;height:19px;border:1.5px solid #9cad9f;border-radius:5px;background:white}
+input[type=checkbox]:checked{background:var(--brand);border-color:var(--brand)}
+input[type=checkbox]:checked:after{content:"";width:9px;height:5px;border-left:2px solid white;border-bottom:2px solid white;transform:translateY(-1px) rotate(-45deg)}
+.wrap{max-width:1180px;width:92%;margin:auto}
+header{background:#fffefa;border-bottom:1px solid var(--border)}
+.head,.line,.pair,.tools,.tabs,.logo,.intro,footer,.search,label{display:flex;align-items:center}
+.head{gap:24px;min-height:70px;font-size:14px}
+.logo{gap:10px;font-size:22px;letter-spacing:-.03em}.push{flex:1}
+#lab{border-left:1px solid #c8d4cb;padding-left:22px;color:var(--sub)}
+.intro{justify-content:space-between;padding:18px 5px 22px;min-height:143px;gap:18px}
+.intro p{margin-top:7px;color:var(--sub);font-size:16px}.art{width:288px;max-width:28%;margin-right:2.5%}
+.desk{display:grid;grid-template-columns:minmax(320px,37fr) minmax(0,63fr);gap:22px;align-items:start}
+.card{border-radius:var(--radius);background:#fff;border:1px solid var(--border);padding:24px;box-shadow:0 3px 6px #19372904,0 12px 30px #19372904;min-width:0}
+.line{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hint,.notice,.footnote,small,.meta,.subline,.pager{color:var(--sub);font-size:13px;line-height:1.6}
+.hint{margin:8px 0 17px;font-size:14px}
+#upload{padding:18px 6px 16px;flex-flow:column;width:100%;border:1.5px dashed #93b4a1;border-radius:14px;background:#f6faf5;gap:5px;font-weight:400}
+#upload strong{font-size:15px;color:#245647}
+#upload:hover,#drop.drag #upload{border-color:var(--brand);background:#e5f4e9}
+.uploadIcon{background:#dceee1;color:#21624c;display:grid;place-items:center;border-radius:13px;width:43px;height:43px;margin-bottom:4px}
+.uploadIcon svg{width:25px;height:25px}
+.paste{margin:17px 0 7px}.paste label{font-size:14px;font-weight:650}
+#text{width:100%;display:block;border:1px solid #cedbd1;padding:13px;background:#fdfefa;font:13px/1.85 Consolas,"Microsoft YaHei",monospace;tab-size:10;resize:vertical;height:134px;min-height:85px;border-radius:11px;white-space:pre;overflow:auto}
+input::placeholder,textarea::placeholder{color:#71827b;opacity:1}
+.meta{margin:5px 0 7px;min-height:27px}
+.meta span{min-width:0;overflow-wrap:anywhere}
+#mapping{border:1px solid var(--border);padding:10px 12px;border-radius:12px;margin:6px 0 9px}
+summary{font-size:14px;font-weight:600}
+summary small{font-weight:400;margin-left:4px}
+#fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:10px 0}
+#fields label{display:block;font-size:13px;font-weight:600}
+select{display:block;font-weight:400;width:100%;padding:7px 5px;border:1px solid #c5d5c9;background:white;border-radius:7px;margin-top:3px;text-overflow:ellipsis}
+#repeat,#pendingLabel{gap:7px;cursor:pointer;font-size:13px}
+#repeat{margin-top:12px;font-weight:600}
+#error{background:#fff0e6;border-radius:9px;margin:10px 0;color:#8e3411;font-size:14px;padding:10px 12px}
+#generate{width:100%;margin-top:6px}
+.notice,.footnote{display:flex;gap:7px;align-items:flex-start}
+.notice{margin-top:17px}.notice i,.footnote i{padding-top:2px}.notice i svg,.footnote i svg{height:16px;width:16px}
+.board{padding-bottom:18px;min-height:450px}
+.pair{gap:9px;flex-wrap:wrap}.tools{gap:8px}
+#badge{font-size:12px;color:#8b4b1b;background:#ffecd2;line-height:23px;border-radius:6px;padding:0 9px;font-weight:600}
+.metrics{display:grid;grid-template-columns:1fr 1fr 1fr 1.22fr;padding:15px 0;border-radius:13px;background:#f2f6f0;margin:17px 0 20px}
+.metrics>div{padding:0 15%;display:grid;gap:4px;position:relative}
+.metrics>div+div{border-left:1px solid #dbe5d9}
+.metrics span{font-size:13px;color:var(--sub)}
+.metrics strong{font-size:clamp(20px,2.1vw,28px);line-height:1.22;font-weight:680;letter-spacing:-.03em;overflow-wrap:anywhere}
+.progressCell strong{color:var(--brand)}
+progress{appearance:none;position:absolute;bottom:-6px;background:#d7e4d7;height:4px;width:70%;left:15%;border-radius:4px;overflow:hidden;border:0}
+progress::-webkit-progress-bar{background:#d7e4d7}progress::-webkit-progress-value{background:var(--brand)}
+.tabs{padding:4px;border-radius:11px;background:#f0f3ef;gap:2px}
+.tabs button{border:0;background:transparent;color:var(--sub);padding:7px 14px;min-height:34px;border-radius:8px}
+.tabs button[aria-pressed=true]{color:var(--brand);background:white;box-shadow:0 1px 5px #21352518}
+#pendingLabel{min-height:35px;color:#39594e}
+#pending{width:16px;height:16px;border-radius:4px}
+.search{width:100%;border:1px solid var(--border);border-radius:10px;padding:0 12px;gap:8px;margin-top:14px;color:#59746a}
+.search:focus-within{border-color:#4f8e71;box-shadow:0 0 0 2px #cce5d8}
+.search input{min-width:0;min-height:40px;flex:1;font-size:14px;outline:none;border:none;background:transparent;color:var(--ink)}
+.subline{padding:8px 0 6px;min-height:40px}
+#reset{color:#536b61}
+.ticket{border-top:1px solid #e6ebe5}
+.ticket:last-child{border-bottom:1px solid #e6ebe5}
+.ticket:has(input:checked){background:#f4f9f4}
+.ticket .main{display:flex;align-items:center;gap:13px;min-height:70px;padding:11px 5px 11px 3px;cursor:pointer}
+.ticket .main:hover{background:#f8faf6}
+.main .mark{flex:none}
+.ticket .main input{width:21px;height:21px;border-radius:6px}
+.identity{display:flex;flex-flow:column;gap:2px;flex:1;min-width:0;overflow-wrap:anywhere}
+.identity b{font-size:15px;line-height:1.45;font-weight:650;word-break:normal}
+.identity small{overflow-wrap:anywhere;font-size:13px}
+.ticket .count{display:flex;align-items:baseline;gap:4px;font-size:22px;line-height:1.3;letter-spacing:-.02em;font-weight:650}
+.count small{font-weight:400}
+.bin{font:600 13px/1.45 Consolas,monospace;color:#435c52;background:#f0f2eb;border:1px solid #e3e7dd;border-radius:6px;padding:3px 8px;max-width:22%;overflow-wrap:anywhere}
+.swatch{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:11px;color:#25443c}
+.swatch svg{width:28px;height:28px}
+.ticket details{margin:-7px 0 10px 37px;font-size:13px;color:var(--sub)}
+.ticket summary{font-size:13px;font-weight:500;max-width:max-content;cursor:pointer;padding:2px 6px}
+.split{display:flex;flex-wrap:wrap;gap:6px;padding:7px 4px 2px}
+.split span{background:#ebf4ef;padding:3px 7px;border-radius:5px;max-width:100%;overflow-wrap:anywhere}
+.parts{margin:-7px 0 12px 37px;border-left:2px solid #d6e5d9;padding:0 6px 0 14px}
+.parts .line{flex-wrap:nowrap;padding:6px 0;gap:14px}.parts .line+.line{border-top:1px dashed #e2e8de}.parts b{font-size:14px}
+.parts .amount{font-weight:600;font-size:16px;white-space:nowrap}
+.footnote{padding-top:13px}.pager{margin-top:12px}
+#empty,#none{padding:30px 6%;text-align:center;color:var(--sub)}
+#empty{padding:110px 7%}
+#none button,#empty p{margin-top:11px}
+#empty i{width:68px;height:68px;background:var(--tint);display:inline-grid;place-items:center;border-radius:18px;margin-bottom:22px;color:var(--brand)}
+#empty svg{width:34px;height:34px}
+dialog{padding:24px;border:1px solid var(--border);border-radius:18px;box-shadow:0 20px 60px #12382c30;width:min(94vw,540px);max-height:85dvh;color:var(--ink)}
+dialog::backdrop{background:#16322b66;backdrop-filter:blur(3px)}
+dialog p{margin:4px 0 14px;font-size:14px;color:var(--sub)}
+dialog h3{margin-top:14px}dialog .primary{width:100%}
+footer{padding:25px 0 32px;gap:20px;justify-content:space-between;color:var(--sub);font-size:13px}
+footer a{color:var(--brand);white-space:nowrap;font-weight:600}
+@media(max-width:1060px){.metrics>div{padding:0 10%}progress{left:10%;width:80%}.card{padding:18px}.desk{gap:15px}.ticket .main{gap:10px}.art{margin:0}.tabs button{padding:7px 10px}}
+@media(max-width:850px){.wrap{max-width:680px}.desk{grid-template-columns:minmax(0,1fr)}.head{gap:17px}.intro{min-height:auto;padding:28px 0 22px}.intro p{font-size:14px}.art{max-width:24%}.input #upload{padding:12px}.uploadIcon{height:31px;width:31px;margin:0;border-radius:8px}.uploadIcon svg{width:20px;height:20px}#text{height:105px}#empty{padding:40px 10px}.board{min-height:0}#lab{display:none}}
+@media(max-width:570px){.head{gap:14px;min-height:60px}.head .bare{font-size:13px}.logo{font-size:19px;gap:6px}.logo svg{width:31px;height:31px}#help span,.art{display:none}.head .btn{font-size:13px;padding:7px 9px;min-height:32px}.wrap{width:93%}.card{padding:16px;border-radius:15px}h1{font-size:28px}h2{font-size:18px}.metrics{margin:12px 0 16px}.metrics>div{padding:0 7%}.metrics span{font-size:12px}.metrics strong{font-size:21px}.progressCell strong{font-size:18px;align-self:center}.tools{gap:5px}.tools button{font-size:13px;padding:7px 9px;gap:4px}.tools svg{width:16px;height:16px}.ticket .main{gap:9px;padding-right:2px}.swatch{display:none}.ticket .count{font-size:19px}.identity b{font-size:14px}.identity small,.subline,.footnote,.notice{font-size:12px}.bin{font-size:12px;padding:2px 5px}.ticket details,.parts{margin-left:28px}.tabs button{font-size:13px;gap:4px;padding:7px 9px}.tabs i{display:none}#pendingLabel{font-size:12px}.intro{padding:22px 2px 18px}.heading{gap:6px}.pair{gap:6px}#badge{font-size:11px;padding:0 6px}.head #offline i{display:none}}
+@media(max-width:390px){.head{gap:9px}.head .btn{font-size:12px;padding:6px}.logo{font-size:17px}.logo svg{width:26px;height:26px}.card{padding:13px}.tools i{display:none}h1{font-size:25px}.tabs button{padding:6px 7px}#pendingLabel{gap:4px}.metrics>div{padding:0 6%}.metrics strong{font-size:18px}.ticket .main .count small{display:none}.tools button{min-height:32px}}
+.metrics.wide{grid-template-columns:1fr 1fr;row-gap:15px}
+.metrics.wide>div{padding:0 12px}.metrics.wide progress{left:12px;width:calc(100% - 24px)}
+.metrics.wide>div:nth-child(3){border:0}.metrics.wide strong{font-size:18px}
+.metrics.wide .progressCell strong{font-size:16px}
+.wide~#list .count{font-size:17px}
+@media(max-width:440px){.wide~#list .count small{display:none}}
+@page{size:A4 portrait;margin:13mm}
+@media print{
+ body{background:white;color:black}
+ body>*:not(#printout){display:none!important}
+ #printout{display:block!important}
+ #printout h1{font-size:19pt}#printout p{font-size:10pt;margin:5px 0 13px}
+ table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:10pt}
+ th,td{border:1px solid #aeb8b2;padding:6px 7px;text-align:left;overflow-wrap:anywhere}
+ th:first-child{width:10%}th:nth-child(2){width:14%}th:last-child{width:9%}
+ thead{display:table-header-group}tr{break-inside:avoid}
+}</style>
+</head>
+<body>
+<header><div class="wrap head">
+ <div class="logo"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#18443c"/><path d="M7 13l13-6 13 6v14l-13 6-13-6z" fill="#ffad6e"/><path d="M7 13l13 6 13-6M20 19v14M14 10l13 6v6" stroke="#18443c" stroke-width="2" fill="none"/></svg><strong data-t="brand"></strong></div>
+ <a id="lab" href="https://nnnaughtydog.github.io/shiye-lab/" target="_blank" rel="noopener noreferrer" data-t="lab"></a>
+ <div class="push"></div>
+ <button class="bare" id="lang">English</button>
+ <button class="bare" id="help"><i data-i="help"></i><span data-t="guide"></span></button>
+ <a class="btn" id="offline" href="./index.html" download="Shiye-Picklist.html"><i data-i="download"></i><span data-t="offline"></span></a>
+</div></header>
+<main class="wrap">
+ <div class="intro">
+  <div><h1 data-t="title"></h1><p data-t="lead"></p></div>
+  <svg class="art" viewBox="0 0 310 113" fill="none" aria-hidden="true">
+   <path d="M10 89c48 24 226 26 286 3" stroke="#c6d6c6" stroke-linecap="round" stroke-dasharray="3 7"/>
+   <ellipse cx="149" cy="94" rx="120" ry="11" fill="#dbe4d7"/>
+   <g transform="translate(143 5) rotate(9 50 42)" stroke="#22433a" stroke-width="2.2" stroke-linejoin="round">
+    <rect x="11" y="6" width="79" height="87" rx="7" fill="#9ac8ac"/>
+    <rect x="8" y="4" width="79" height="87" rx="7" fill="#fffdf3"/>
+    <rect x="30" y="0" width="35" height="10" rx="4" fill="#316e5d"/>
+    <path d="M39 26h34M39 43h28M39 60h34M39 77h22" stroke-linecap="round"/>
+    <path d="M20 25l4 4 7-8m-11 21 4 4 7-8m-11 21 4 4 7-8" stroke="#248161" stroke-width="3"/><rect x="20" y="72" width="9" height="9" rx="2"/>
+   </g>
+   <g stroke="#233f36" stroke-linejoin="round" stroke-width="2.2">
+    <path d="M46 43l50-16 46 16-49 20z" fill="#bc673e"/>
+    <path d="M46 43l50-16-16-16-50 17zM96 27l46 16 15-15-44-17z" fill="#f3b26e"/>
+    <rect x="74" y="14" width="29" height="39" rx="6" fill="#91bfa8" transform="rotate(-12 74 14)"/>
+    <path d="M99 48l6-24 19 5-6 24z" fill="#fff7de"/><path d="M47 43l46 17v43L47 85z" fill="#ef9355"/>
+    <path d="M93 60l49-17v43l-49 17z" fill="#ffbc74"/>
+    <path d="M47 43l46 17-11 17-49-18zM93 60l49-17 16 16-48 18z" fill="#ffd698"/>
+    <path d="M56 77v6m4-4v5m5-4v6m3-5v7m5-5v6M119 80l11-4" stroke-linecap="round"/>
+   </g>
+   <circle cx="244" cy="73" r="21" fill="#246954" stroke="#203f36" stroke-width="2.2"/>
+   <path d="M234 73l7 7 13-15" stroke="#fff9e8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+   <path d="M260 43l4-9m4 16 10-5m-6 15h9M23 70l-7 5m5-14-10-1" stroke="#d4783b" stroke-width="3" stroke-linecap="round"/>
+  </svg>
+ </div>
+ <div class="desk">
+  <section class="card input" id="input">
+   <div class="line"><h2 data-t="import"></h2><button class="link" id="template"><i data-i="download"></i><span data-t="template"></span></button></div>
+   <p class="hint" data-t="only"></p>
+   <div id="drop">
+    <input id="file" type="file" hidden accept=".csv,.tsv,.txt">
+    <button id="upload"><span class="uploadIcon"><i data-i="upload"></i></span><strong data-t="upload"></strong><small data-t="formats"></small></button>
+   </div>
+   <div class="line paste"><label for="text" data-t="paste"></label><button class="link" id="sample" data-t="sample"></button></div>
+   <textarea id="text" autocomplete="off" autocapitalize="off" spellcheck="false" wrap="off" dir="ltr"></textarea>
+   <div class="line meta"><span id="dataInfo"></span><button id="clear" class="link" data-t="clear" hidden></button></div>
+   <details id="mapping" hidden><summary><span data-t="columns"></span> <small id="detect"></small></summary><div id="fields"></div><small data-t="colHint"></small></details>
+   <label id="repeat" hidden><input type="checkbox" id="allowRepeat"><span data-t="repeat"></span></label>
+   <p id="error" role="alert" hidden></p>
+   <button id="generate" class="primary" data-t="generate"></button>
+   <button class="link" id="gb" hidden data-t="gb"></button>
+   <div class="notice"><i data-i="lock"></i><span data-t="privacy"></span></div>
+  </section>
+  <section class="card board" id="board" aria-labelledby="heading">
+    <div id="empty" hidden><i data-i="list"></i><h2 data-t="newList"></h2><p data-t="newHint"></p></div>
+    <div id="results">
+     <div class="line heading">
+      <div class="pair"><h2 id="heading" data-t="batch"></h2><span id="badge" data-t="demo"></span></div>
+      <div class="tools"><button id="csv"><i data-i="download"></i> CSV</button><button id="print"><i data-i="print"></i><span data-t="print"></span></button></div>
+     </div>
+     <div class="metrics">
+      <div><span data-t="orders"></span><strong id="orderCount"></strong></div>
+      <div><span data-t="items"></span><strong id="itemCount"></strong></div>
+      <div><span data-t="units"></span><strong id="unitCount"></strong></div>
+      <div class="progressCell"><span id="progressLabel"></span><strong id="progress" role="status"></strong><progress id="meter" value="0" max="1"></progress></div>
+     </div>
+     <div class="line switches">
+      <div class="tabs"><button id="pickMode" aria-pressed="true"><i data-i="box"></i><span data-t="picks"></span></button><button id="packMode" aria-pressed="false"><i data-i="list"></i><span data-t="packs"></span></button></div>
+      <label id="pendingLabel"><input type="checkbox" id="pending"><span data-t="pending"></span></label>
+     </div>
+     <div class="search"><i data-i="search"></i><input id="search" type="search" autocomplete="off" spellcheck="false"></div>
+     <div class="line subline"><span id="shown"></span><button class="link" id="reset" data-t="reset"></button></div>
+     <div id="list"></div>
+     <div id="none" hidden><p id="nothing"></p><button id="all" data-t="showAll"></button></div>
+     <div class="line pager" id="pages" hidden><button id="prev" data-t="prev"></button><span id="page"></span><button id="next" data-t="next"></button></div>
+     <div class="footnote"><i data-i="info"></i><span id="note"></span></div>
+    </div>
+  </section>
+ </div>
+</main>
+<footer class="wrap"><span data-t="foot"></span><a href="https://github.com/NNNaughtyDog/shiye-lab/issues" target="_blank" rel="noopener noreferrer" data-t="feedback"></a></footer>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="line"><h2 id="dialogTitle"></h2><button class="bare" id="close"><i data-i="close"></i></button></div><div id="body"></div></dialog>
+<div id="printout"></div>
+<script>'use strict';
+const Pick=(()=>{
+const maxBytes=2*1024*1024, maxRows=3000, maxCols=160;
+function fail(id,row=0,n=0){throw Object.assign(new Error(id),{row,n})}
+function decode(data,enc='utf-8'){
+  if(data.byteLength>maxBytes)fail('size');
+  try{return new TextDecoder(enc,{fatal:true}).decode(data)}catch{fail('encoding')}
+}
+function separator(s){
+  const tally=new Map([['\t',0],[',',0],[';',0]]);
+  let quoted=false;
+  for(let i=0;i<s.length;i++){
+    const c=s[i];
+    if(c==='"'){if(quoted && s[i+1]==='"')i++;else quoted=!quoted}
+    else if(!quoted){
+      if(c==='\n')break;
+      if(tally.has(c))tally.set(c,tally.get(c)+1);
+    }
+  }
+  if(tally.get('\t'))return '\t';
+  return tally.get(';')>tally.get(',')?';':',';
+}
+function parse(raw){
+  if(raw.length>maxBytes||new TextEncoder().encode(raw).length>maxBytes)fail('size');
+  const s=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/^(?:[ \t]*\n)+/,'');
+  if(!s.trim())fail('empty');
+  if(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFD]/.test(s))fail('encoding');
+  const sep=separator(s);
+  let rows=[],head,fields=[],value='',inside=false,closed=false,line=1,start=1;
+  function cell(){
+    if(fields.length>=maxCols)fail('columns',start);
+    fields.push(value.trim());value='';closed=false;
+  }
+  function finish(){
+    cell();
+    if(fields.some(Boolean)){
+      if(!head){
+        if(fields.length<3||fields.some(x=>x.length>100)||fields.filter(Boolean).length<3)fail('header');
+        head=fields;
+      }else{
+        if(fields.length!==head.length)fail('width',start,head.length);
+        if(rows.length>=maxRows)fail('size');
+        rows.push({line:start,fields});
+      }
+    }
+    fields=[];start=line+1;
+  }
+  for(let i=0;i<s.length;i++){
+    const c=s[i];
+    if(inside){
+      if(c==='"'){
+        if(s[i+1]==='"'){value+='"';i++}else{closed=true;inside=false}
+      }else{value+=c;if(c==='\n')line++}
+    }else if(c===sep)cell();
+    else if(c==='\n'){finish();line++}
+    else if(closed){if(c!==' ')fail('quote',start)}
+    else if(c==='"'){if(value.trim())fail('quote',start);inside=true;value=''}
+    else value+=c;
+  }
+  if(inside)fail('quote',start);
+  finish();
+  if(!head)fail('header');
+  if(!rows.length)fail('noData');
+  return {head,rows,sep};
+}
+const aliases={
+  order:['订单号','订单编号','单号','主订单编号','原始单号','订单号码','order number','order no','order id','order #','order','id'],
+  product:['商品名称','商品名','商品标题','商品','宝贝标题','产品名称','产品名','品名','货品名称','lineitem name','product name','product title','item name','product','item','title','name'],
+  sku:['sku','商品sku','商家编码','商家sku','货号','商品编码','sku编码','lineitem sku','seller sku','sku code','item code','product code'],
+  variant:['规格','商品规格','销售属性','规格型号','选项','sku属性','颜色尺码','variant','variant title','options','variation','颜色','颜色分类','color','colour'],
+  size:['尺码','尺寸','大小','size'],
+  qty:['数量','件数','商品数量','购买数量','订购数量','应发数量','实发数量','lineitem quantity','qty','quantity','units','count'],
+  bin:['货位','库位','货架','拣货位','库位号','仓位','bin','bin location','shelf','rack','warehouse bin']
+};
+const norm=x=>x.normalize('NFKC').toLowerCase().replace(/[\s._-]/g,'');
+function mapping(head){
+  const h=head.map(norm), map={};
+  for(const [key,names] of Object.entries(aliases)){
+    const pos=names.map(n=>h.indexOf(norm(n))).find(n=>n>=0);
+    map[key]=pos??-1;
+  }
+  if(h.includes('lineitemquantity')&&h.includes('name')){
+    if(map.order===-1||h[map.order]==='id')map.order=h.indexOf('name');
+    if(map.product===map.order)map.product=-1;
+  }
+  return map;
+}
+// This is an extra check on common columns. Merchants choose their pending shipments before importing.
+const guards=[
+  [['cancelled at','canceled at','取消时间','关闭时间'],[]],
+  [['financial status','付款状态','支付状态'],['paid','已付款','已支付','付款成功','支付成功']],
+  [['lineitem requires shipping','requires shipping','需要发货'],['yes','true','1','是']],
+  [['lineitem fulfillment status','fulfillment status','发货状态','履行状态'],['unfulfilled','pending','open','未发货','待发货','未履约','未履行','待出库']],
+  [['order status','订单状态','交易状态'],['待发货','待出库','未发货','待配货','已付款','买家已付款','买家已付款，等待卖家发货','等待卖家发货','paid','unfulfilled','awaiting shipment','ready to ship']]
+];
+const tally=(list)=>list.reduce((n,x)=>n+x.qty,0);
+function compile(sheet,map,allowRepeat=false){
+  const keys=Object.keys(aliases);
+  if(keys.some(k=>!Number.isInteger(map[k])||map[k]<-1||map[k]>=sheet.head.length))fail('mapping');
+  const selected=keys.map(k=>map[k]).filter(n=>n>=0);
+  if(map.order<0||map.qty<0||(map.sku<0&&map.product<0))fail('mapping');
+  if(new Set(selected).size!==selected.length)fail('overlap');
+  const checks=sheet.head.map((h,i)=>{
+    const g=guards.find(([names])=>names.some(name=>norm(h)===norm(name)));
+    return g&&{i,ok:g[1].map(norm)};
+  }).filter(Boolean);
+  const items=new Map(),orders=new Map(),skus=new Map();
+  let duplicates=0,repeatLine=0,total=0;
+  for(const {fields,line} of sheet.rows){
+    for(const {i,ok} of checks)if(fields[i]&&!ok.includes(norm(fields[i])))fail('status',line,i+1);
+    const get=k=>fields[map[k]]||'';
+    const order=get('order'),product=get('product'),sku=get('sku'),variant=get('variant'),size=get('size'),bin=get('bin'),count=get('qty');
+    if(!order)fail('order',line);
+    if(!product&&!sku)fail('product',line);
+    if([order,sku].some(x=>/^[+-]?\d+(?:\.\d+)?e[+-]?\d+$/i.test(x)))fail('scientific',line);
+    if(!/^[0-9]+$/.test(count)||Number(count)<1||Number(count)>99999)fail('qty',line);
+    if([order,product,sku,variant,size,bin].some(x=>x.length>200||/[\r\n\t\u202a-\u202e\u2066-\u2069]/.test(x)))fail('long',line);
+    const qty=Number(count),key=JSON.stringify([sku,product,variant,size,bin]);
+    if(sku){
+      const label=JSON.stringify([product,variant,size]);
+      if(skus.has(sku)&&skus.get(sku)!==label)fail('conflict',line);
+      skus.set(sku,label);
+    }
+    if(!items.has(key))items.set(key,{key,sku,product,variant,size,bin,qty:0,allocation:new Map()});
+    const item=items.get(key);
+    if(!orders.has(order))orders.set(order,{order,qty:0,parts:new Map()});
+    const pack=orders.get(order);
+    if(pack.parts.has(key)){duplicates++;if(!repeatLine)repeatLine=line}
+    item.qty+=qty;pack.qty+=qty;total+=qty;
+    item.allocation.set(order,(item.allocation.get(order)||0)+qty);
+    pack.parts.set(key,(pack.parts.get(key)||0)+qty);
+  }
+  if(duplicates&&!allowRepeat)fail('duplicate',repeatLine,duplicates);
+  const cmp=new Intl.Collator('zh-Hans',{numeric:true,sensitivity:'variant'}).compare;
+  const byBin=(a,b)=>Number(!a.bin)-Number(!b.bin)||cmp(a.bin,b.bin)||cmp(a.sku,b.sku)||cmp(a.product,b.product)||cmp(a.variant,b.variant)||cmp(a.size,b.size);
+  const picks=[...items.values()].sort(byBin);
+  const packs=[...orders.values()].sort((a,b)=>cmp(a.order,b.order)).map(p=>({
+    order:p.order,qty:p.qty,lines:[...p.parts].map(([key,qty])=>({item:items.get(key),qty})).sort((a,b)=>byBin(a.item,b.item))
+  }));
+  if(tally(picks)!==total||tally(packs)!==total)fail('totals');
+  return {picks,packs,total,duplicates};
+}
+function csv(rows){
+  const field=x=>{
+    let s=String(x??'');
+    if(/^[\s\u0000-\u0020\u200b-\u200f\ufeff]*[=+\-@＝＋－＠]/.test(s))s="'"+s;
+    return '"'+s.replaceAll('"','""')+'"';
+  };
+  return '\uFEFF'+rows.map(row=>row.map(field).join(',')).join('\r\n')+'\r\n';
+}
+return {parse,mapping,compile,decode,csv,tally,maxBytes};
+})();
+if(typeof module!=='undefined')module.exports=Pick;
+;
+const words={
+ brand:['拣货簿','Picklist'],lab:['拾页工坊 ↗','Shiye Lab ↗'],guide:['使用说明','Guide'],offline:['下载离线版','Offline copy'],
+ title:['一批订单，一张拣货单','One pick list for the whole batch'],
+ lead:['按货位汇总同款商品，取齐后再逐单核对装包。','Pick items by shelf, then check each order as you pack.'],
+ import:['导入订单','Import orders'],template:['下载模板','CSV template'],only:['先筛出需要发货的明细。每行一种商品，保留表头和每行的订单号。','Filter to items ready to ship. Include a header row and an order number on every line.'],
+ upload:['选择或拖入订单表','Choose or drop a file'],formats:['CSV、TSV 或 TXT · 最大 2 MB','CSV, TSV or TXT · Up to 2 MB'],
+ paste:['或从表格粘贴','Or paste rows'],sample:['用示例试试','Try sample'],clear:['清空','Clear'],generate:['生成拣货单','Build pick list'],
+ privacy:['订单只在本机处理。刷新页面会清空数据和勾选进度。','Your data stays in this tab. Reloading clears all rows and check marks.'],
+ columns:['核对列名','Match columns'],colHint:['* 必填。商品名和 SKU 至少选一个。请选全规格、颜色或尺码，避免不同款式被合并。','* Required. Choose a product name or SKU. Match all variants and sizes to keep products separate.'],
+ sizeField:['尺码','Size'],replaceSample:['粘贴会替换示例','Paste to replace sample'],
+ repeat:['确认重复行均为有效明细，数量相加','Count repeated lines as additional items'],
+ gb:['按 GB18030 编码重新读取','Retry as GB18030'],
+ batch:['本批清单','Batch'],demo:['虚构示例','Sample'],print:['打印','Print'],
+ orders:['订单数','Orders'],items:['拣货行','Pick lines'],units:['总件数','Units'],picked:['已拣件数','Picked'],packed:['已装订单','Packed'],
+ picks:['按货拣','Pick'],packs:['按单装','Pack'],pending:['只看未完成','Open only'],reset:['重置勾选','Reset checks'],
+ showAll:['显示全部','Show all'],prev:['上一页','Previous'],next:['下一页','Next'],close:['关闭','Close'],
+ foot:['拾页工坊 · 免费本地工具','Shiye Lab · Free local tool'],feedback:['问题反馈 ↗','Feedback ↗'],
+ placeholder:['订单号       商品名       规格       数量\nA101          帆布袋       原色       2\nA102          帆布袋       原色       1','Order     Product       Variant    Qty\nA101       Tote bag      Natural    2\nA102       Tote bag      Natural    1'],
+ newList:['准备好新的一批了','Ready for a new batch'],newHint:['核对左侧或上方的列名，再点「生成拣货单」。','Review your columns, then select Build pick list.'],
+ order:['订单号','Order'],qty:['数量','Qty'],product:['商品名','Product'],sku:['SKU','SKU'],variant:['规格','Variant'],bin:['货位','Bin'],ignore:['不使用','Skip'],
+ ready:['支持逗号、分号或制表符','Comma, semicolon or tab'],limit:['最多 3,000 行','Up to 3,000 rows'],
+ rows:['{0} 行明细','{0} item rows'],mapped:['已选 {0} 列','{0} selected'],checks:['已完成','Done'],checkNo:['否','No'],checkYes:['是','Yes'],
+ count:['件','pcs'],rowNum:['第 {0} 行','Line {0}'],lines:['{0} 个拣货行','{0} pick lines'],packages:['{0} 笔订单','{0} orders'],
+ searchPick:['搜索商品、SKU、规格或货位','Search products, SKUs, variants or bins'],searchPack:['搜索订单号或商品，显示整单','Find full orders by order number or product'],
+ showPick:['按货位排列 · 显示 {0} 行，共 {1} 件','Bin order · {0} lines · {1} units'],showPack:['按订单号排列 · 显示 {0} 单，共 {1} 件','Order number · {0} orders · {1} units'],
+ notePick:['点一行表示该行数量已全部拣齐，展开可看每单分配。打印与 CSV 包含当前筛选的所有页。','Check a row when you have its full quantity. Expand it for the order split. Print and CSV include all matching pages.'],
+ notePack:['装齐一单再勾选。拣货和装包分别计数，打印与 CSV 包含当前筛选的完整订单。','Check each full order after packing. Packing and picking have separate check marks. Print and CSV include full matching orders.'],
+ split:['分给 {0} 单','Split across {0} orders'],complete:['这一批已全部核对','All done for this view'],nothing:['没有匹配的结果','No matches'],
+ size:['文件最多 2 MB，明细最多 3,000 行。请拆成小批次。','Limit each batch to 2 MB and 3,000 rows.'],
+ encoding:['无法读取文字。请另存为 UTF-8 的 CSV 或 TSV。','Unreadable text. Save a UTF-8 CSV or TSV and try again.'],
+ empty:['请先粘贴订单、选择文件或试用示例。','Paste a table, select a file or try the sample.'],
+ header:['需要表头和至少三列。请检查分隔符，推荐用模板。','Include a header and at least three columns. Check the delimiter or use the template.'],
+ columnsErr:['列数超过 160，只保留拣货所需列。','Keep only the relevant columns, up to 160.'],
+ width:['列数与表头不符，应为 {0} 列。请检查分隔符和引号。','Expected {0} columns. Check delimiters and quotes.'],
+ quote:['引号无法配对。请重新从表格导出。','Mismatched quotes. Re-export the table.'],
+ noData:['只有表头。请添加待发商品明细。','The header needs at least one item row.'],
+ mapping:['请选择订单号、数量，以及商品名或 SKU。','Select an order number, a quantity and a product or SKU.'],
+ overlap:['每个字段都应使用不同的列。','Each field needs a separate column.'],
+ status:['第 {0} 列状态需核实。请先排除取消、已发、退款、非实物或状态不明确的行。','Check the status in column {0}. Exclude canceled, shipped, refunded, nonphysical and unclear items.'],
+ orderErr:['缺少订单号。请逐行填入，不能依赖合并单元格。','Missing order number. Fill in each row, including merged cells.'],
+ productErr:['商品名与 SKU 均为空。','Product and SKU are both empty.'],
+ qtyErr:['数量需要 1 至 99,999 的整数，请去掉单位、小数和千位符。','Use whole quantities from 1 to 99,999 without separators or units.'],
+ scientific:['订单号或 SKU 可能已被转成科学计数法。请从原表以文本格式导入。','Order number or SKU appears rounded. Restore the original text values.'],
+ long:['选中列含换行、制表符、方向控制符或超过 200 个字符。请拆分或简化。','A selected value exceeds 200 characters or contains a line break, tab or direction control.'],
+ conflict:['同一 SKU 对应多个品名或规格。请先核对货号和规格。','One SKU has different names or variants. Verify the source first.'],
+ duplicate:['同单同货位存在 {0} 行重复商品。请去重，或在确认后勾选并再次生成。','Found {0} repeated product lines in the same order and bin. Remove duplicates or confirm and rebuild.'],
+ totals:['总数不符，请检查表格。','Totals do not match. Review the sheet.'],
+ type:['请选择单个 CSV、TSV 或 TXT。Excel 工作簿请复制单元格或另存为 CSV。','Use one CSV, TSV or TXT. For Excel files, copy the cells or save as CSV.'],
+ changed:['已有清单会被替换，勾选进度也会清空。继续吗？','Replace the current list and clear check marks?'],
+ clearCheck:['清空本页数据和进度？原始文件不受影响。','Clear this batch and all checks? Your file stays unchanged.'],
+ resetCheck:['重置当前模式下全部勾选，包括筛选外的行？','Clear all checks in this view, including hidden rows?'],
+ overwrite:['使用示例会替换当前输入和勾选进度。继续吗？','Replace your input and checks with the sample?'],
+ pickSheet:['拣货单','Pick list'],packSheet:['装包单','Packing list'],filtered:['筛选结果','Filtered'],orderCount:['涉及订单数','Order count'],
+ guide1:['1. 只导入待发货的行','1. Start with ready-to-ship items'],
+ explain1:['请先在店铺排除已取消、退款、缺货、已发及无需配送的商品。工具只提示部分常见状态异常，无法判断能否发货。移除姓名、电话、地址和无关列。','First exclude canceled, refunded, unavailable, shipped and nonphysical items. This tool flags some common status values. Verify shipping eligibility in your store. Remove customer names, phone numbers, addresses and unrelated columns.'],
+ guide2:['2. 核对列名和规格','2. Check the column mapping'],
+ explain2:['从 Excel 等表格复制带表头的区域，或选 UTF-8 文本文件。每行填写订单号和正整数数量。颜色与尺码可分别映射到规格和尺码。相同订单号视为同一单，多店请先加店名区分。','Paste cells with headers or select a UTF-8 text file. Add an order number and whole quantity to every row. Map color to Variant and size to Size. Identical order numbers form a single parcel. Prefix numbers when combining stores.'],
+ guide3:['3. 先拣货，再装包','3. Pick, then pack'],
+ explain3:['SKU、商品名、规格、尺码和货位都相同的行才会合计。只使用名称时，先确认规格足以区分商品。按行勾选表示整行已齐，装包按整单核对。所有操作仅影响本页。','Rows combine only when SKU, product, variant, size and bin all match. Without SKUs, check that variants distinguish products. Mark full lines when picking and full orders when packing. Changes stay on this page.'],
+ guide4:['4. 保存或交接','4. Print or export'],
+ explain4:['打印和 CSV 导出当前模式下所有匹配项。用表格软件打开 CSV 时请将订单号和 SKU 按文本导入，以保留前导零。可能被识别为公式的值会加英文单引号。反馈问题请只使用虚构数据。','Print or export all matching results in the current view. Import order numbers and SKUs as text in spreadsheets to keep leading zeros. Formula-like values get an apostrophe prefix. Use fictional data in feedback.']
+};
+;
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=text;return n};
+const icons={
+ help:'M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.2',
+ download:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+ upload:'M4 16v4h16v-4M12 16V4M6.5 9.5 12 4l5.5 5.5',
+ search:'M10 17a7 7 0 1 1 0-14 7 7 0 1 1 0 14m5-2 6 6',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3',
+ box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10m-5-17 10 5v4',
+ list:'M9 5h11M9 12h11M9 19h11M3 5l1 1 2-3m-3 9 1 1 2-3M3 19l1 1 2-3',
+ print:'M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6zM17 11.5h1',
+ info:'M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20m0-14v.1M11 11h1v5h1',
+ close:'M6 6l12 12M6 18 18 6',
+ bag:'M5 8h14l2 13H3zM9 10V6a3 3 0 0 1 6 0v4M10 16l2 1 2-1',
+ mug:'M4 6h13v9a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 8h2a3 3 0 0 1 0 6h-2M6 10h9',
+ book:'M5 4h13a1 1 0 0 1 1 1v15H5a1 1 0 0 1-1-1V5zM8 4v16M11 8h5M11 11h3',
+ tape:'M3 9a9 5 0 1 0 18 0 9 5 0 1 0-18 0M3 9v6a9 5 0 1 0 18 0V9M8 9a4 2 0 1 0 8 0 4 2 0 1 0-8 0'
+};
+function icon(name){
+  const n=el('i'),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('viewBox','0 0 24 24');path.setAttribute('d',icons[name]);
+  svg.append(path);n.setAttribute('aria-hidden','true');n.append(svg);return n;
+}
+document.querySelectorAll('[data-i]').forEach(n=>n.replaceWith(icon(n.dataset.i)));
+let lang=location.hash==='#en'?1:0;
+const t=(id,...args)=>words[id][lang].replace(/\{(\d+)\}/g,(_,i)=>args[i]);
+const keys=['order','qty','product','sku','variant','bin'];
+const fields=['order','qty','product','sku','variant','size','bin'];
+const columnName=key=>t(key==='size'?'sizeField':key);
+const marks={pick:new Set(),pack:new Set()};
+const perPage=30;
+let sheet=null,batch=null,page=1,mode='pick',demo=false,issue=null,fieldMap=null;
+let currentFile=null,revision=0,display=[],rawDemo='',parseTimer;
+const pick=()=>mode==='pick';
+const results=()=>pick()?batch.picks:batch.packs;
+const marked=()=>marks[mode];
+const text=$('text');
+const format=n=>String(n);
+function sampleText(){
+  const product=lang?['Canvas tote','Stoneware mug','Pocket journal','Washi tape']:['帆布手提袋','陶瓷马克杯','口袋手账本','和纸胶带'];
+  const variant=lang?['Natural · M','Olive · M','Cloud · 300 ml','Sage · A6','Sand · A6','Orchard · 15 mm']:['原色 · 中号','橄榄绿 · 中号','云白 · 300 ml','鼠尾草绿 · A6','沙色 · A6','果园 · 15 mm'];
+  const goods=[['BG-01',0,0,'A-01'],['BG-02',0,1,'A-03'],['MG-03',1,2,'B-02'],['NB-04',2,3,'C-01'],['NB-05',2,4,'C-02'],['TP-06',3,5,'C-10']];
+  const rows=[[1,0,2],[1,2,1],[2,0,1],[2,3,2],[3,1,1],[3,5,3],[4,2,2],[4,4,1],[5,0,1],[5,5,1],[6,1,2],[6,3,1]];
+  return [keys.map(k=>t(k)),...rows.map(([order,i,q])=>{
+    const [sku,p,v,bin]=goods[i];return ['S-10'+order,q,product[p],sku,variant[v],bin]
+  })].map(row=>row.join('\t')).join('\n');
+}
+function report(err){
+  issue=err;$('error').hidden=!err;
+  if(!err){$('error').textContent='';return}
+  let key=err.message;
+  if(['order','qty','product','columns'].includes(key))key+='Err';
+  $('error').textContent=(err.row?t('rowNum',err.row)+' · ':'')+t(Object.hasOwn(words,key)?key:'encoding',err.n||0);
+  if(['mapping','overlap','conflict'].includes(key))$('mapping').open=true;
+  if(key==='duplicate')$('repeat').hidden=false;
+}
+function resetFilter(){
+  page=1;$('search').value='';$('pending').checked=false;
+}
+function invalidate(){
+  batch=null;demo=false;marks.pick.clear();marks.pack.clear();resetFilter();
+  $('repeat').hidden=true;$('allowRepeat').checked=false;
+  $('results').hidden=true;$('empty').hidden=false;$('list').replaceChildren();$('printout').replaceChildren();
+  $('orderCount').textContent=$('itemCount').textContent=$('unitCount').textContent='';
+  display=[];report(null);
+}
+function rowInfo(){
+  $('dataInfo').textContent=demo?t('replaceSample'):sheet?t('rows',sheet.rows.length):t('ready');
+  $('clear').hidden=!text.value&&!currentFile&&!batch;
+  $('detect').textContent=fieldMap?t('mapped',fields.filter(k=>fieldMap[k]>=0).length):'';
+}
+function columns(){
+  $('mapping').hidden=!sheet;
+  $('fields').replaceChildren();rowInfo();
+  if(!sheet)return;
+  for(const key of fields){
+    const l=el('label',columnName(key)+(['order','qty'].includes(key)?' *':'')),s=el('select');s.id='map-'+key;
+    s.add(new Option(t('ignore'),'-1'));
+    sheet.head.forEach((v,i)=>s.add(new Option((i+1)+' · '+v,String(i))));
+    s.value=String(fieldMap[key]);l.append(s);$('fields').append(l);
+    s.onchange=()=>{
+      const v=Number(s.value);
+      if(!allowChange()){s.value=String(fieldMap[key]);return}
+      fieldMap[key]=v;invalidate();rowInfo();
+    };
+  }
+}
+function readTable(){
+  clearTimeout(parseTimer);parseTimer=0;sheet=null;fieldMap=null;report(null);
+  if(text.value.trim()){
+    try{sheet=Pick.parse(text.value);fieldMap=Pick.mapping(sheet.head)}
+    catch(e){report(e)}
+  }
+  $('mapping').open=!!sheet;columns();
+}
+function allowChange(){return !(marks.pick.size||marks.pack.size)||confirm(t('changed'))}
+function dropState(){
+  revision++;currentFile=null;$('gb').hidden=true;$('generate').disabled=false;
+  clearTimeout(parseTimer);parseTimer=0;sheet=null;fieldMap=null;rawDemo='';invalidate();columns();
+}
+text.onbeforeinput=e=>{if(!allowChange())e.preventDefault()};
+text.onpaste=()=>{if(rawDemo&&text.value===rawDemo)text.select()};
+text.oninput=()=>{
+  dropState();parseTimer=setTimeout(readTable,180);
+};
+function build(isDemo=false){
+  if(parseTimer||(!sheet&&text.value.trim()))readTable();
+  if(!sheet){if(!issue)report(new Error('empty'));return}
+  const repeated=$('allowRepeat').checked;
+  let next;
+  try{next=Pick.compile(sheet,fieldMap,repeated)}catch(e){report(e);return}
+  if(!allowChange())return;
+  invalidate();batch=next;demo=isDemo||!!rawDemo&&text.value===rawDemo;mode='pick';
+  $('mapping').open=false;
+  if(batch.duplicates)$('allowRepeat').checked=true;
+  rowInfo();render();
+  if(!isDemo&&innerWidth<=850)$('board').scrollIntoView({block:'start'});
+}
+$('generate').onclick=()=>build();
+function loadSample(){
+  dropState();text.value=rawDemo=sampleText();readTable();build(true);
+}
+$('sample').onclick=()=>{
+  if((!demo&&text.value.trim()||marks.pick.size||marks.pack.size)&&!confirm(t('overwrite')))return;
+  loadSample();if(innerWidth<=850)$('board').scrollIntoView({block:'start'});
+};
+$('clear').onclick=()=>{
+  if((!demo&&text.value||marks.pick.size||marks.pack.size)&&!confirm(t('clearCheck')))return;
+  text.value='';dropState();text.focus();
+};
+async function fileInput(files,enc='utf-8'){
+  if(files.length===0)return;
+  if((!demo&&text.value.trim()||marks.pick.size||marks.pack.size)&&!confirm(t('changed')))return;
+  text.value='';dropState();const file=files[0],ticket=revision;
+  if(files.length!==1||!/\.(csv|tsv|txt)$/i.test(file.name))return report(new Error('type'));
+  if(file.size>Pick.maxBytes)return report(new Error('size'));
+  currentFile=file;$('generate').disabled=true;
+  try{
+    const data=await file.arrayBuffer();
+    if(ticket!==revision)return;
+    text.value=Pick.decode(data,enc);readTable();
+    if(!text.value.trim())report(new Error('empty'));
+  }catch(e){
+    if(ticket!==revision)return;
+    report(new Error('encoding'));$('gb').hidden=enc!=='utf-8';
+  }finally{if(ticket===revision){$('generate').disabled=false;rowInfo()}}
+}
+$('gb').onclick=()=>{if(currentFile)fileInput([currentFile],'gb18030')};
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=e=>{const files=Array.from(e.target.files);e.target.value='';fileInput(files)};
+for(const name of ['dragenter','dragover','dragleave','drop']){
+  document.addEventListener(name,e=>{
+    if(!e.dataTransfer.types.includes('Files'))return;
+    e.preventDefault();$('drop').classList.toggle('drag',name==='dragover'||name==='dragenter');
+    if(name==='drop'&&!$('dialog').open)fileInput(Array.from(e.dataTransfer.files));
+  });
+}
+function swatch(item){
+  const known={'BG-01':['bag','#f7e4c4'],'BG-02':['bag','#daeace'],'MG-03':['mug','#ddeaf6'],'NB-04':['book','#d7ecdf'],'NB-05':['book','#f7e1cf'],'TP-06':['tape','#f8e0de']};
+  const [name,color]=demo&&Object.hasOwn(known,item.sku)?known[item.sku]:['box',['#f9e6d3','#d8eee3','#e1e9f6','#e8e4f2'][(item.sku||item.product).charCodeAt(0)%4]];
+  const tile=el('span','','swatch');tile.style.backgroundColor=color;tile.append(icon(name));return tile;
+}
+const matches=(item,s)=>[item.product,item.sku,item.variant,item.size,item.bin].some(x=>x.toLowerCase().includes(s));
+function identity(item,includeBin=false){
+  const n=el('span','','identity'),name=el('b',item.product||item.sku);
+  const info=[item.product?item.sku:'',item.variant,item.size,includeBin?item.bin:''].filter(Boolean).join(' · ');
+  n.append(name);if(info)n.append(el('small',info));return n;
+}
+function amount(qty){
+  const n=el('span',format(qty),'count');
+  n.append(el('small',t('count')));return n;
+}
+function refreshTotals(){
+  const n=pick()?Pick.tally([...marked()]):marked().size;
+  const max=pick()?batch.total:batch.packs.length;
+  $('progress').textContent=format(n)+' / '+format(max);
+  $('meter').max=max;$('meter').value=n;$('reset').disabled=!marked().size;
+  $('progressLabel').textContent=t(pick()?'picked':'packed');
+  $('meter').setAttribute('aria-label',$('progressLabel').textContent);
+}
+function row(item){
+  const ticket=el('div','','ticket'),main=el('label','','main');
+  const box=el('input','','mark');box.type='checkbox';box.checked=marked().has(item);main.append(box);
+  box.onchange=()=>{
+    if(box.checked)marked().add(item);else marked().delete(item);
+    if($('pending').checked)render();else refreshTotals();
+  };
+  if(pick()){
+    main.append(swatch(item),identity(item,item.bin.length>14));
+    if(item.bin&&item.bin.length<=14)main.append(el('span',item.bin,'bin'));
+    main.append(amount(item.qty));ticket.append(main);
+    const d=el('details'),split=el('div','','split');
+    d.append(el('summary',t('split',item.allocation.size)),split);
+    for(const [order,n] of item.allocation)split.append(el('span',order+' × '+n));
+    ticket.append(d);
+  }else{
+    const id=el('span','','identity');id.append(el('b',item.order),el('small',t('lines',item.lines.length)));
+    main.append(id,amount(item.qty));ticket.append(main);
+    const parts=el('div','','parts');
+    for(const part of item.lines){
+      const line=el('div','','line');
+      line.append(identity(part.item,true),el('span','× '+part.qty,'amount'));parts.append(line);
+    }
+    ticket.append(parts);
+  }
+  return ticket;
+}
+function render(){
+  if(!batch)return;
+  $('results').hidden=false;$('empty').hidden=true;$('badge').hidden=!demo;
+  $('pickMode').setAttribute('aria-pressed',String(pick()));$('packMode').setAttribute('aria-pressed',String(!pick()));
+  $('orderCount').textContent=format(batch.packs.length);$('itemCount').textContent=format(batch.picks.length);
+  $('unitCount').textContent=format(batch.total);
+  $('unitCount').closest('.metrics').classList.toggle('wide',batch.total>=1000);
+  refreshTotals();
+  $('search').placeholder=t(pick()?'searchPick':'searchPack');
+  $('search').setAttribute('aria-label',$('search').placeholder);
+  const q=$('search').value.trim().toLowerCase();
+  display=results().filter(x=>{
+    if($('pending').checked&&marked().has(x))return false;
+    return !q||(pick()?matches(x,q):x.order.toLowerCase().includes(q)||x.lines.some(part=>matches(part.item,q)));
+  });
+  const num=Math.max(1,Math.ceil(display.length/perPage));page=Math.min(Math.max(1,page),num);
+  $('page').textContent=page+' / '+num;$('prev').disabled=page===1;$('next').disabled=page===num;$('pages').hidden=num<=1;
+  $('list').replaceChildren(...display.slice((page-1)*perPage,page*perPage).map(row));
+  $('shown').textContent=t(pick()?'showPick':'showPack',display.length,Pick.tally(display));
+  $('none').hidden=display.length>0;
+  $('nothing').textContent=t($('pending').checked&&marked().size===results().length?'complete':'nothing');
+  $('csv').disabled=$('print').disabled=!display.length;
+  $('note').textContent=t(pick()?'notePick':'notePack');
+}
+for(const key of ['pick','pack'])$(key+'Mode').onclick=()=>{if(mode===key)return;mode=key;resetFilter();render()};
+$('search').oninput=$('pending').onchange=()=>{page=1;render()};
+$('reset').onclick=()=>{if(confirm(t('resetCheck'))){marked().clear();render()}};
+$('all').onclick=()=>{resetFilter();render()};
+$('prev').onclick=$('next').onclick=e=>{page+=e.currentTarget===$('prev')?-1:1;render();$('board').scrollIntoView()};
+;
+function download(name,data){
+  const a=el('a'),url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+  a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+$('template').onclick=()=>download('order-template.csv',Pick.csv([fields.map(columnName)]));
+function sheetRows(print=false){
+  const yes=item=>print?(marked().has(item)?'[x]':'[   ]'):t(marked().has(item)?'checkYes':'checkNo');
+  const size=fieldMap.size>=0;
+  if(pick())return [
+    ['checks','bin','sku','product','variant',...size?['size']:[],'orderCount','qty'].map(columnName),
+    ...display.map(x=>[yes(x),x.bin,x.sku,x.product,x.variant,...size?[x.size]:[],x.allocation.size,x.qty])
+  ];
+  const rows=[['checks','order','bin','sku','product','variant',...size?['size']:[],'qty'].map(columnName)];
+  for(const order of display){
+    order.lines.forEach(({item:x,qty},i)=>{
+      rows.push([i&&print?'':yes(order),order.order,x.bin,x.sku,x.product,x.variant,...size?[x.size]:[],qty]);
+    });
+  }
+  return rows;
+}
+$('csv').onclick=()=>{
+  if(!batch||!display.length)return;
+  download((demo?'sample-':'')+(pick()?'pick-list':'packing-list')+'.csv',Pick.csv(sheetRows()));
+};
+function makePrint(){
+  const root=$('printout');root.replaceChildren();
+  if(!batch||!display.length){root.append(el('h1',t('nothing')));return}
+  const name=t(pick()?'pickSheet':'packSheet'),filtered=display.length!==results().length;
+  const title=[name,demo?t('demo'):'',filtered?t('filtered'):''].filter(Boolean).join(' · ');
+  const info=$('shown').textContent+'     /     '+new Date().toLocaleString(lang?'en-GB':'zh-CN');
+  const grid=el('table'),head=el('thead'),body=el('tbody');
+  for(const [index,line] of sheetRows(true).entries()){
+    const tr=el('tr');
+    for(const value of line)tr.append(el(index?'td':'th',String(value)));
+    (index?body:head).append(tr);
+  }
+  grid.append(head,body);root.append(el('h1',title),el('p',info),grid);
+}
+window.addEventListener('beforeprint',makePrint);
+window.addEventListener('afterprint',()=>$('printout').replaceChildren());
+$('print').onclick=()=>{if(batch&&display.length)window.print()};
+function explain(){
+  $('body').replaceChildren();$('dialogTitle').textContent=t('guide');
+  for(let i=1;i<=4;i++)$('body').append(el('h3',t('guide'+i)),el('p',t('explain'+i)));
+  $('dialog').showModal();
+}
+$('help').onclick=explain;
+$('close').onclick=()=>$('dialog').close();
+$('offline').hidden=location.protocol==='file:';
+function translate(){
+  document.documentElement.lang=lang?'en':'zh-CN';
+  document.title=lang?'Picklist · CSV order picking and packing | Shiye Lab':'拣货簿 · 订单汇总与装包核对 | 拾页工坊';
+  $('lang').textContent=lang?'中文':'English';
+  $('lang').lang=lang?'zh-CN':'en';
+  document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
+  $('help').setAttribute('aria-label',t('guide'));$('close').setAttribute('aria-label',t('close'));
+  text.placeholder=t('placeholder');$('generate').append(icon('box'));
+  columns();render();if(issue)report(issue);
+}
+$('lang').onclick=()=>{
+  lang=1-lang;
+  if(demo&&rawDemo&&text.value===rawDemo){
+    const wasOpen=$('mapping').open;
+    const picked=[...marks.pick].map(x=>x.sku),packed=[...marks.pack].map(x=>x.order);
+    const previous={page,mode,pending:$('pending').checked};
+    loadSample();
+    marks.pick=new Set(batch.picks.filter(x=>picked.includes(x.sku)));
+    marks.pack=new Set(batch.packs.filter(x=>packed.includes(x.order)));
+    mode=previous.mode;page=previous.page;$('pending').checked=previous.pending;$('mapping').open=wasOpen;
+  }
+  translate();
+};
+translate();loadSample();
+})();</script>
+</body></html>

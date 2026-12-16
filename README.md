@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[拣货簿](https://nnnaughtydog.github.io/shiye-lab/picklist/)**　粘贴待发货订单，按商品、规格和货位汇总件数。拣齐后按订单核对装包，可打印或导出 CSV。
+
 - **[对轴](https://nnnaughtydog.github.io/shiye-lab/captions/)**　字幕慢了半秒？合并两份中英字幕、调整 SRT 时间轴，还能配本地视频预览。
 
 - **[拾页](https://nnnaughtydog.github.io/codex-session-shelf/)**　从电脑里留存的 Codex 记录里找原话，整理成 Markdown，或摘一段接着聊。
@@ -9,6 +11,14 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 把待发订单变成拣货单
+
+打开[拣货簿](https://nnnaughtydog.github.io/shiye-lab/picklist/)即可试用 6 笔虚构订单。先在店铺筛出确定要发货的明细，移除顾客姓名、联系方式和地址。从表格复制带表头的区域，或选 UTF-8 的 CSV、TSV、TXT 文件。每行填写订单号、正整数数量、商品名或 SKU。请核对规格、尺码和货位的映射。相同订单号会合为一单。
+
+点「生成拣货单」，按货位取货，展开行可看分配。切到「按单装」逐单核对。两种进度分别计算。打印或导出会包含当前筛选的全部页面。请将订单号和 SKU 按文本导入表格软件，以保留前导零。
+
+每批最多 2 MB、3,000 行明细和 160 列。工具不会与店铺同步，也无法判断订单能否发货。刷新后数据和进度清空。可先[下载单个 HTML](https://nnnaughtydog.github.io/shiye-lab/picklist/index.html) 断网使用。
 
 ## 给字幕对时
 
@@ -18,9 +28,11 @@
 
 ## 反馈
 
-欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开个人日志、真实视频、私人对话、账号或激活码。
+欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Picklist](https://nnnaughtydog.github.io/shiye-lab/picklist/#en) turns ready-to-ship rows into a consolidated pick list and per-order packing checklist. Paste a table or choose a CSV or TSV. Include a header and an order number on every row. Check variants, sizes and bin locations before picking. Print or export filtered results before reloading. The sample uses six fictional orders.
 
 [Subtitle Sync](https://nnnaughtydog.github.io/shiye-lab/captions/) shifts SRT or plain WebVTT cues, pairs two aligned subtitle files and previews them over a local video. The interface is in Simplified Chinese. No upload or sign-in required. It does not translate captions.
 
