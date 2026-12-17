@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LAgiM6LAkrrKkh4aJe5IVpforxvve4ePSs+RPsndsfg='; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>同休历 · 两人倒班日历与共同休息日查询 | 拾页工坊</title>
+<meta name="description" content="用两份循环班表找共同休息日或一起吃饭的时间。可排跨午夜的夜班、单日调班，导出 ICS 和纯日期清单。免费本地处理。">
+<link rel="canonical" href="https://nnnaughtydog.github.io/shiye-lab/together/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%231c4841'/%3E%3Ccircle cx='15' cy='20' r='10' fill='%23ffcb75'/%3E%3Ccircle cx='25' cy='20' r='10' fill='%238bc9ae'/%3E%3Cpath d='M20 11.34a10 10 0 0 0 0 17.32 10 10 0 0 0 0-17.32' fill='white'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}
+:root{--ink:#1d3733;--green:#196451;--dim:#566d66;--paper:#f6f6ef;--border:#dce4dc;--orange:#d17638;--glow:#ffce81}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+.wrap{width:min(93%,1160px);margin:auto}h1,h2,h3,p{margin:0}h2{font-size:20px;letter-spacing:-.03em}h3{font-size:16px}
+input,button,select,textarea{font:inherit;color:inherit}button,a,input,select,textarea{touch-action:manipulation}
+button,.link,input,select,textarea{border-radius:10px;border:1px solid #d1dcd3;background:white}
+button,a{cursor:pointer;text-decoration:none}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:37px;line-height:1.35;padding:9px 14px;font-size:14px;font-weight:600;transition:background .12s,box-shadow .12s}
+button:hover{background:#eff6ef}button:disabled,select:disabled{opacity:.5;cursor:default}
+button.main{background:var(--green);color:white;border-color:var(--green);font-weight:600;padding:12px 18px}
+button.main:hover{background:#114b3d}
+a,.link{color:var(--green);font-weight:600;font-size:14px}
+.link{padding:3px 0;border:none;background:transparent;min-height:30px}
+a:hover,.link:hover{background:transparent;text-decoration:underline;text-underline-offset:3px}
+i{display:inline-flex;flex-shrink:0}i svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid #e48a44;outline-offset:3px}
+header,footer,.brand,.bar,.overline,.nav,.month,.windows,#who,.seg,#customRange,.cycleEntry,#times>div,.legend,.legend span,footer>span,.pair,.actionRow{display:flex;align-items:center}
+header{height:74px;gap:25px}.brand{gap:10px;letter-spacing:-.03em;font-size:22px}
+#lab{border-left:1px solid #cad4c9;padding-left:22px;color:var(--dim);font-weight:500}
+.grow{flex-grow:1}.bar{justify-content:space-between;gap:8px}.link i{color:inherit}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#15473f;min-height:154px;border-radius:22px;position:relative;overflow:hidden;padding:22px 32px;color:#fffefa;isolation:isolate}
+.overline{gap:10px;font-size:14px;font-weight:550;color:#daeee6}
+#demo{padding:2px 8px;border-radius:7px;border:1px solid #a7d2bd85;letter-spacing:.02em;font-size:12px;line-height:1.45}
+h1{font-size:clamp(28px,3vw,39px);line-height:1.4;margin:4px 0 2px;letter-spacing:-.035em}
+h1 strong{color:var(--glow);font-size:1.18em}
+.summary p{color:#d7ebe3;font-size:14px}
+.land{position:absolute;height:100%;right:0;width:63%;top:0;z-index:-1;pointer-events:none;mask-image:linear-gradient(90deg,transparent 0,#000 22%,#000)}
+.actions{display:flex;gap:10px;flex-shrink:0;padding:9px 0 9px 10px}
+.actions button{min-height:43px;padding:11px 16px;border:1px solid #daeee673;color:white;background:#143f39bd}
+.actions .sun{background:#ffd293;border-color:#ffd293;color:#1b3a31}.actions button:hover{background:#245d51}.actions .sun:hover{background:#ffe0b1}
+.workspace{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,33%,380px);gap:20px;align-items:start}
+.panel,dialog{background:white;border:1px solid var(--border);padding:22px 24px;border-radius:20px;box-shadow:0 6px 21px #1a3b2f06}
+.month{position:relative;gap:6px}.month h2{font-size:24px}.month i svg{width:16px}
+.month:focus-within{outline:2px solid #db863d;border-radius:4px}
+#month{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#month::-webkit-calendar-picker-indicator{position:absolute;inset:0;height:100%;width:100%;margin:0;cursor:pointer}
+.nav{gap:6px}.nav button{min-height:34px;padding:7px 10px;border-radius:9px;font-size:13px}
+.nav button i svg{width:15px;height:15px}
+.windows{gap:15px;margin-top:16px;font-size:14px;color:#37554b}
+.seg{background:#eff2ed;gap:3px;border-radius:12px;padding:4px}
+.seg button{flex:1;white-space:nowrap;min-height:33px;padding:7px 15px;border:none;border-radius:9px;background:transparent;font-size:14px;color:#536861}
+.seg button[aria-pressed=true]{color:var(--green);background:white;box-shadow:0 1px 5px #143d2921}
+.seg button:not([aria-pressed=true]):hover{background:#e5ebe4}
+#customRange{gap:8px;margin:12px 0 0;flex-wrap:wrap}
+#customRange input,#times input{width:108px;padding:5px 6px;font-size:14px;min-height:35px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+#week{font-weight:600;font-size:13px;color:var(--dim);text-align:center;padding:17px 0 10px}
+#week span:nth-last-child(-n+2){color:#9e592d}
+.day{font-weight:500;background:#fff;padding:7px 9px 9px;border:1px solid #e0e6df;border-radius:12px;min-height:78px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:6px}
+.day.free{border-color:#7db99d;background:#e4f4e9}
+.day:hover{border-color:#519577;box-shadow:0 0 0 1px #519577}
+.day.free:hover{background:#d8f1df}
+.day .bar{gap:2px;justify-content:flex-start}.day .bar b{font-size:16px;line-height:25px;min-width:24px;color:var(--ink);text-align:center}
+.day.today .bar b{background:#224e42;color:#fff;border-radius:7px}
+.day .bar i{margin-left:auto;color:var(--green)}.day .bar i svg{width:17px;height:17px;stroke-width:2.6}
+.day .flag{margin-left:auto;color:#ad4215;font-size:16px;font-weight:bold}
+.pair{gap:4px;justify-content:space-between}
+.chip{display:inline-flex;justify-content:center;align-items:center;border-radius:7px;min-height:25px;font-size:13px;font-weight:650;padding:1px 5px;line-height:1.25}
+.pair .chip{flex:1;min-width:0;padding:2px 0}
+.D{background:#ffebc9;color:#81440b}.N{background:#e3e3fb;color:#4a4b91}.E{background:#ffdedc;color:#8f4042}.O{background:#edf1ed;color:#51645b}
+.free .O{background:#cae8d5;color:#16573f}
+.carry{font-weight:750;color:#914919;font-size:12px}
+.legend{gap:14px;font-size:12px;flex-wrap:wrap;padding:16px 0 0;color:var(--dim)}
+.legend span{gap:5px}.legend b{font-weight:500}.legend .carry{font-weight:800;font-size:16px}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}.ok{background:#338361}.change{background:var(--orange)}
+#legendAB{margin-left:auto}
+.instructions,#blocked{background:#f4f7f1;border-radius:11px;line-height:1.6;padding:12px 14px;font-size:13px;color:#436154;margin-top:12px}
+#blocked{padding:100px 20px;text-align:center}
+.warning,.instructions.warning{color:#8e3915;background:#fff0df;border-radius:10px;padding:10px 12px;font-size:14px;margin-top:12px}
+label,.cycleLabel label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+select,input,textarea{display:block;min-width:0;max-width:100%;width:100%;padding:8px 11px;min-height:39px;font-size:14px}
+select{cursor:pointer}
+.settings .link{font-size:13px}
+#who{margin-top:12px}
+#who b{width:21px;height:21px;border-radius:6px;display:grid;place-items:center;background:#dae8df;color:#246050;font-size:13px}
+#who button+button b{background:#f5e1c4;color:#894915}
+.cycleLabel{align-items:baseline}
+small,.help,footer{font-size:13px;color:var(--dim)}
+.cycleEntry{gap:6px}.cycleEntry button{width:42px;padding:8px;min-height:40px}
+#cycle{letter-spacing:.12em;font-size:16px}
+#buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+#buttons button{font-size:14px;padding:6px 0;min-height:32px;border:none}
+#buttons button:hover{filter:brightness(.96)}
+.help{margin-top:7px;line-height:1.55}.settings .help{font-size:12px}
+#times{margin:15px 0 0;border-top:1px solid #e5e9e3;padding-top:12px}
+#times>div{justify-content:space-between;gap:6px}
+#times>div+div{margin-top:7px}
+#times .chip{min-width:44px;min-height:29px;font-size:13px}
+#times input{width:36%;min-width:0}
+#changes{margin-top:10px;text-align:left;overflow-wrap:anywhere}
+#go,#edit{display:none}
+@media(min-width:921px){.orb{transform:translate(-107px,0)}.land path[fill="#cfe2cb"],.land g[fill="#cfe2cb"]{transform:translate(-108px,4px)}}
+@media(min-width:921px) and (max-width:1090px){.land{top:auto;bottom:0}.orb{transform:translate(-149px,0)}}
+footer{padding:23px 0 29px;gap:18px;flex-wrap:wrap}
+footer a{font-size:13px}
+footer>span{gap:6px;margin-right:auto}
+footer i svg{width:15px;height:15px}
+dialog{padding:24px;width:min(94%,488px);max-height:88dvh;color:var(--ink);box-shadow:0 24px 80px #133e3626}
+dialog::backdrop{background:#132f29a3}
+dialog p{font-size:14px;color:var(--dim);line-height:1.65;margin:10px 0}
+dialog h3{margin-top:16px}
+dialog textarea{min-height:190px;resize:vertical;line-height:1.6}
+#body .main{width:100%;margin-top:14px}
+#body .wide{width:100%;margin-top:10px}
+#body .seg{flex-wrap:wrap}
+#body .seg button{padding:8px}
+#body .actionRow{gap:9px;justify-content:space-between;border-top:1px solid var(--border);padding:10px 0}
+#body .actionRow button{font-size:13px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);border-radius:13px;background:#173f34;color:white;padding:13px 20px;z-index:5;max-width:92%}
+@media(max-width:1090px){
+ .workspace{gap:14px}.panel{padding:17px}.summary{padding:20px 24px}.land{width:66%;height:90%}
+ .day{padding:5px 6px 7px;min-height:68px}.day .bar b{font-size:15px}
+ .grid{gap:5px}.chip{font-size:12px}#legendAB{margin:0}.legend{gap:10px}
+ .actions{gap:6px}.actions button{padding:10px 12px}.summary p{max-width:390px}
+}
+@media(max-width:920px){
+ .wrap{width:min(94%,730px)}.workspace{grid-template-columns:1fr;margin-top:14px}
+ .summary{padding:19px 22px;display:block}.land{width:57%;height:100%}.actions{padding:14px 0 0;gap:10px}
+ .actions button{min-height:36px;font-size:13px;padding:9px 12px}
+ .summary p{max-width:54%}.summary h1{max-width:65%}
+ #go{display:flex;width:100%;margin-top:10px}#edit{display:flex;margin:8px auto 0}#times input{width:39%}.workspace{margin-top:7px}
+ #lab{display:none}header{gap:19px}.day{min-height:71px}
+}
+@media(max-width:620px){
+ header{height:62px;gap:14px}.brand{font-size:18px;gap:6px}.brand svg{width:31px;height:31px}
+ #guide span,#backup i{display:none}#backup,.link{font-size:13px}#backup{padding:7px 9px}
+ .summary{padding:17px;border-radius:17px}.summary h1{font-size:26px;max-width:100%}.summary p{max-width:100%;font-size:13px}
+ .overline{font-size:13px}.land{right:0;height:90px;top:auto;bottom:0;width:166px;mask-image:linear-gradient(90deg,transparent,#000 44%)}
+ .orb,.land g[fill="#cfe2cb"]{transform:translate(150px,7px)}
+ .panel{padding:15px;border-radius:16px}.actions button{min-height:35px;padding:8px 11px}
+ .month h2{font-size:20px}.nav{gap:4px}.nav button{padding:6px 8px;font-size:12px}
+ .windows{gap:7px;margin-top:13px;flex-wrap:wrap}.windows>b{display:none}#scope{width:100%}
+ .seg button{font-size:13px;padding:7px}.grid{gap:4px}
+ .day{min-height:57px;gap:4px;padding:4px 3px;border-radius:8px}.day .bar{gap:0;position:relative}
+ .day .bar b{font-size:13px;line-height:20px;min-width:19px}
+ .day .bar i svg{width:12px;height:12px}.pair{gap:2px}.pair .chip{font-size:11px;border-radius:5px;min-height:20px;line-height:18px}
+ .pair .carry{display:none}
+ .legend .carry{line-height:13px;border-bottom:2px solid #c77737}
+ .pair .chip:has(.carry){box-shadow:inset 0 -2px #c77737}
+ .day{position:relative}.day .bar .change{width:5px;height:5px;position:absolute;bottom:-1px;left:48%}
+ .legend{gap:5px 12px;padding-top:9px}.legend span{font-size:11px}
+ #week{padding:13px 0 7px;font-size:12px}.instructions{padding:10px;font-size:12px}
+ #times input{width:36%}input,select,textarea{font-size:16px}.settings{padding:17px}
+ dialog{padding:18px}footer{gap:12px;padding-top:15px}
+}
+@media(max-width:350px){.land{display:none}}
+@media(max-width:410px){
+ .board{padding:11px}.grid{gap:3px}.day{padding:3px 2px;min-height:51px}.pair{gap:1px}
+ .day .bar b{min-width:17px;font-size:12px}.day .bar i svg{width:11px}.summary{padding:14px}
+ .actions{gap:6px}.actions button{font-size:12px;padding:8px}.brand{font-size:17px}header{gap:9px}
+ #backup{font-size:12px;padding:6px}.month h2{font-size:18px}.nav button{padding:6px}
+ .seg button{padding:6px 4px;font-size:12px}.settings{padding:13px}#times>div{gap:3px}
+ .land{opacity:.55}.summary h1{font-size:23px}
+}</style>
+</head>
+<body>
+<header class="wrap">
+ <div class="brand"><svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#1c4841"/><circle cx="15" cy="20" r="10" fill="#ffcb75"/><circle cx="25" cy="20" r="10" fill="#8bc9ae"/><path d="M20 11.34a10 10 0 0 0 0 17.32 10 10 0 0 0 0-17.32" fill="#fffdf3"/></svg><b data-t="brand"></b></div>
+ <a id="lab" href="https://nnnaughtydog.github.io/shiye-lab/" rel="noopener noreferrer" target="_blank" data-t="hub"></a>
+ <div class="grow"></div>
+ <button class="link" id="lang"></button>
+ <button class="link" id="guide"><i data-icon="help"></i><span data-t="guide"></span></button>
+ <button id="backup"><i data-icon="folder"></i><span data-t="backup"></span></button>
+</header>
+<main class="wrap">
+ <section class="summary" aria-labelledby="headline">
+   <div class="copy">
+    <div class="overline"><span id="label"></span><span id="demo" data-t="sample"></span></div>
+    <h1 id="headline" aria-live="polite"></h1>
+    <p id="subtitle"></p>
+   </div>
+   <div class="actions">
+    <button id="share"><i data-icon="copy"></i><span data-t="list"></span></button>
+    <button id="export" class="sun"><i data-icon="download"></i><span data-t="export"></span></button>
+   </div>
+   <svg class="land" aria-hidden="true" viewBox="0 0 860 200" preserveAspectRatio="xMaxYMax slice">
+    <defs><linearGradient id="sky" x1="0%" y1="0%" x2="95%" y2="50%"><stop stop-color="#15473f"/><stop offset="100%" stop-color="#216052"/></linearGradient><pattern id="grain" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#d3e2be" opacity=".17"/></pattern></defs>
+    <path d="M0 0h860v200H0z" fill="url(#sky)"/>
+    <path d="M156 200Q315 135 411 200M401 200Q603 -44 799 155L860 200" fill="#377262"/>
+    <g class="orb"><circle cx="498" cy="125" r="73" fill="#ffbe67"/><circle cx="498" cy="125" r="91" fill="none" stroke="#fdd79c" stroke-dasharray="2 12" stroke-width="9"/>
+    <path d="M469 90q6 0 9 5 4-6 10-6M484 76q4 0 6 3 3-4 7-4" stroke="#203f39" stroke-width="2.5" stroke-linecap="round"/></g>
+    <path d="M317 200Q360 150 418 146T532 124T683 122T860 90V200Z" fill="#86b69b"/>
+    <path d="M234 200Q325 133 428 163T650 142T861 91V200Z" fill="#398674"/>
+    <path d="M304 200Q473 123 587 173T860 114V200Z" fill="#28584b"/>
+    <path d="M304 200Q473 123 587 173T860 114V200Z" fill="url(#grain)"/>
+    <path d="M332 200Q357 155 450 175T597 141Q580 191 510 200Z" fill="#16473e"/>
+    <g fill="#cfe2cb"><path d="M324 76q8-10 18-7c5-18 29-19 35 0q13-1 16 7z"/><path d="M561 91q4-6 12-4c3-14 21-14 24 0q10-2 14 4z"/></g>
+   </svg>
+ </section>
+ <button class="link" id="edit" data-t="edit"></button>
+ <div class="workspace">
+  <section class="panel board" id="board" aria-labelledby="monthLabel">
+   <div class="bar">
+    <div class="month"><h2 id="monthLabel"></h2><i data-icon="chev"></i><input id="month" type="month" min="1901-01" max="2198-12"></div>
+    <div class="nav"><button id="back"><i data-icon="left"></i></button><button id="now" data-t="now"></button><button id="next"><i data-icon="right"></i></button></div>
+   </div>
+   <div class="windows">
+    <b data-t="match"></b>
+    <div class="seg" id="scope"><button data-mode="day" data-t="day"></button><button data-mode="meal" data-t="meal"></button><button data-mode="custom" data-t="custom"></button></div>
+   </div>
+   <div id="customRange" hidden><input type="time" id="from" required><span>–</span><input type="time" id="to" required><small data-t="midnight"></small></div>
+   <div id="calendar">
+    <div id="week" class="grid"></div>
+    <div id="days" class="grid"></div>
+    <p class="legend"><span><em class="dot ok"></em><b data-t="matched"></b></span><span><em class="dot change"></em><b data-t="edited"></b></span><span><b class="carry">↳</b><b data-t="carry"></b></span><span id="legendAB"></span></p>
+    <p class="instructions" id="explain"></p>
+   </div>
+   <div id="blocked" hidden></div>
+  </section>
+  <section class="panel settings" id="settings">
+   <div class="bar"><h2 data-t="settings"></h2><button class="link" id="reset" data-t="reset"></button></div>
+   <div class="seg" id="who"><button data-person="0"><b>A</b><span data-t="first"></span></button><button data-person="1"><b>B</b><span data-t="second"></span></button></div>
+   <label for="preset" data-t="preset"></label><select id="preset"></select>
+   <label for="anchor" data-t="anchor"></label>
+   <input type="date" id="anchor" min="1900-01-01" max="2199-12-31" required>
+   <div class="bar cycleLabel"><label for="cycle" data-t="cycle"></label><small id="length"></small></div>
+   <div class="cycleEntry"><input id="cycle" type="text" spellcheck="false" maxlength="128" autocomplete="off"><button id="remove"><i data-icon="del"></i></button></div>
+   <div id="buttons"></div>
+   <p class="help" data-t="add"></p>
+   <div id="times"></div>
+   <p class="help" data-t="overnight"></p>
+   <p class="warning" id="error" role="alert" hidden></p>
+   <button id="changes" class="link"></button>
+   <button id="go" class="main" data-t="jump"></button>
+  </section>
+ </div>
+</main>
+<footer class="wrap"><span><i data-icon="lock"></i><span data-t="private"></span></span><a id="offline" href="./index.html" download="Shiye-Together.html" data-t="offline"></a><a href="https://github.com/NNNaughtyDog/shiye-lab/issues" rel="noopener noreferrer" target="_blank" data-t="feedback"></a></footer>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="bar"><h2 id="dialogTitle"></h2><button id="close" class="link"><i data-icon="close"></i></button></div><div id="body"></div></dialog>
+<input id="import" type="file" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden></div>
+<script>'use strict';
+const Rota=(()=>{
+  const dayMs=86400000,codes='DENO',pad=n=>String(n).padStart(2,'0');
+  function must(ok,key){if(!ok)throw Error(key)}
+  const date=d=>new Date(d*dayMs).toISOString().slice(0,10);
+  function number(s){
+    must(typeof s==='string'&&/^(19|20|21)\d{2}-\d\d-\d\d$/.test(s),'dateError');
+    const t=Date.parse(s+'T00:00:00Z')/dayMs;
+    must(Number.isInteger(t)&&date(t)===s,'dateError');return t;
+  }
+  const dow=d=>((d+3)%7+7)%7;
+  const monthOf=d=>date(d).slice(0,7);
+  function move(m,n){
+    const t=new Date(number(m+'-01')*dayMs);
+    t.setUTCMonth(t.getUTCMonth()+n);return t.toISOString().slice(0,7);
+  }
+  function pattern(raw){
+    must(typeof raw==='string'&&raw.length<=256,'cycleError');
+    const aliases={白:'D',日:'D',上:'D',中:'E',晚:'E',夜:'N',休:'O',R:'O','-':'O'};
+    const s=[...raw.toUpperCase().replace(/[\s,，、/]+/g,'')].map(c=>Object.hasOwn(aliases,c)?aliases[c]:c).join('');
+    must(/^[DENO]{1,56}$/.test(s),'cycleError');return s;
+  }
+  const minute=n=>Number.isInteger(n)&&n>=0&&n<1440;
+  const hhmm=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+  function readTime(s){
+    must(typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s),'timeError');
+    return 60*Number(s.slice(0,2))+Number(s.slice(-2));
+  }
+  function validate(input){
+    must(input?.version===1&&Array.isArray(input.people)&&input.people.length===2,'fileError');
+    const w=input.window;
+    must(Array.isArray(w)&&w.length===2&&minute(w[0])&&(minute(w[1])||w[1]===1440)&&w[0]<w[1],'rangeError');
+    const people=input.people.map(p=>{
+      must(p&&typeof p==='object','fileError');
+      const anchor=number(p.anchor),cycle=pattern(p.cycle);
+      const shifts={};
+      for(const k of 'DEN'){
+        const v=p.shifts?.[k];
+        must(Array.isArray(v)&&v.length===2&&v.every(minute)&&v[0]!==v[1],'timeError');
+        shifts[k]=v.slice();
+      }
+      must(p.edits&&typeof p.edits==='object'&&!Array.isArray(p.edits)&&Object.keys(p.edits).length<=3000,'fileError');
+      const edits={};
+      for(const [s,k] of Object.entries(p.edits)){
+        number(s);
+        must(typeof k==='string'&&k.length===1&&codes.includes(k),'fileError');
+        edits[s]=k;
+      }
+      return {anchor:date(anchor),cycle,shifts,edits};
+    });
+    return {version:1,window:w.slice(),people};
+  }
+  function sample(today){
+    const mon=date(today-dow(today));
+    const person=(cycle,day)=>({anchor:mon,cycle,shifts:{D:day,E:[840,1320],N:[1200,480]},edits:{}});
+    return {version:1,window:[0,1440],people:[person('DDNNOOOO',[480,1200]),person('DDDDDOO',[540,1080])]};
+  }
+  function base(p,d){
+    const n=p.cycle.length;
+    return p.cycle[((d-number(p.anchor))%n+n)%n];
+  }
+  function shift(p,d){
+    const s=date(d),edited=Object.hasOwn(p.edits,s),code=edited?p.edits[s]:base(p,d);
+    if(code==='O')return {code,edited,start:null,end:null};
+    const [start,to]=p.shifts[code];return {code,edited,start,end:to>start?to:to+1440};
+  }
+  function inspect(p,d,[a,b]){
+    const now=shift(p,d),prev=shift(p,d-1);
+    const carry=Math.max(0,(prev.end||0)-1440);
+    const busy=carry>a||now.code!=='O'&&now.start<b&&now.end>a;
+    return {...now,carry,busy,clash:now.code!=='O'&&carry>now.start};
+  }
+  function day(config,d){
+    const both=config.people.map(p=>inspect(p,d,config.window));
+    return {d,iso:date(d),both,free:both.every(x=>!x.busy),clash:both.some(x=>x.clash),edited:both.some(x=>x.edited)};
+  }
+  function range(config,m,months=1){
+    must([1,3,6,12].includes(months)&&m>='1901-01'&&m<='2198-12','dateError');
+    const start=number(m+'-01'),stop=number(move(m,months)+'-01');
+    return Array.from({length:stop-start},(_,i)=>day(config,start+i));
+  }
+  function events(config,days,mode){
+    must(['free','A','B'].includes(mode),'fileError');
+    const out=[];
+    for(const row of days){
+      if(mode==='free'){
+        if(row.free)out.push({d:row.d,from:config.window[0],to:config.window[1],type:'free'});
+      }else{
+        const i=mode==='A'?0:1,work=row.both[i];
+        if(work.code==='O')continue;
+        must(!work.clash&&!day(config,row.d+1).both[i].clash,'conflictError');
+        out.push({d:row.d,from:work.start,to:work.end,type:work.code});
+      }
+    }
+    return out;
+  }
+  function fold(line){
+    let out='',length=0;
+    for(const ch of line){
+      const size=ch.codePointAt(0),n=size<=127?1:size<2048?2:size<65536?3:4;
+      if(length+n>75){out+='\r\n ';length=1}
+      out+=ch;length+=n;
+    }
+    return out;
+  }
+  const safe=s=>s.replace(/\\/g,'\\\\').replace(/\r\n?|\n/g,'\\n').replace(/[,;]/g,'\\$&');
+  function ics(rows,titles,seed,stamp=new Date()){
+    must(rows.length>0,'noneError');
+    must(/^[a-z0-9]{16,48}$/i.test(seed),'fileError');
+    const time=stamp.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shiye Lab//Together 1.0//EN','CALSCALE:GREGORIAN'];
+    for(const {d,from,to,type} of rows){
+      const isDay=from===0&&to===1440;
+      const eventTime=(key,n)=>{
+        const id=date(d+Math.floor(n/1440)).replaceAll('-','');
+        return key+(isDay?';VALUE=DATE:'+id:':'+id+'T'+hhmm(n%1440).replace(':','')+'00');
+      };
+      lines.push('BEGIN:VEVENT','UID:'+seed+'-'+d+'@shiye-lab.invalid','DTSTAMP:'+time,eventTime('DTSTART',from),eventTime('DTEND',to),
+        'SUMMARY:'+safe(titles[type]),'TRANSP:'+(type==='free'?'TRANSPARENT':'OPAQUE'),'END:VEVENT');
+    }
+    lines.push('END:VCALENDAR');
+    return lines.map(fold).join('\r\n')+'\r\n';
+  }
+  return {date,number,dow,monthOf,move,pattern,hhmm,readTime,validate,sample,base,shift,day,range,events,ics,fold};
+})();
+if(typeof module!=='undefined')module.exports=Rota;
+;
+const textPairs={
+ edit:['设置两人的班表 ↓','Set both schedules ↓'],
+ brand:['同休历','Together'],hub:['拾页工坊 ↗','Shiye Lab ↗'],guide:['使用说明','Guide'],backup:['保存与载入','Save / load'],
+ sample:['虚构示例','Example'],list:['复制日期','Copy dates'],export:['导出日历','Export ICS'],now:['本月','Today'],
+ match:['找共同空闲','Find a time'],day:['全天同休','Full day'],meal:['晚餐 18:30–21:00','18:30–21:00'],custom:['自定时段','Custom'],
+ midnight:['结束选 00:00 表示当天结束','End at 00:00 for midnight'],
+ matched:['两人都有空','Both free'],edited:['已调班','Edited'],carry:['前一天的班延续至此','Shift from day before'],
+ order:['左 A · 右 B','A then B'],settings:['设置班表','Set schedules'],reset:['恢复示例','Reset example'],
+ first:['我的班表','My shifts'],second:['对方班表','Other shifts'],preset:['常用周期','Shift pattern'],
+ anchor:['周期第 1 天的日期','Date of first day in cycle'],cycle:['依次输入每天的班次','Shifts in order'],length:['{0} 天一轮','{0} days'],
+ add:['点上方按钮追加班次，也可以直接输入。最多 56 天。','Tap to append a shift or type D, E, N or O. Up to 56 days.'],
+ overnight:['结束早于开始时算到次日。换周期后保留单日调班。','Earlier end times run into the next day. Date edits stay in place when you change the cycle.'],
+ jump:['查看月历 ↑','See calendar ↑'],private:['数据只在本机处理。刷新前请先保存班表。','Local processing only. Save before reloading.'],
+ offline:['下载离线版','Offline copy'],feedback:['问题反馈 ↗','Feedback ↗'],close:['关闭','Close'],
+ D:['白班','Day'],E:['中班','Swing'],N:['夜班','Night'],O:['休息','Off'],
+ DDNNOOOO:['两白两夜休四天','2 days, 2 nights, 4 off'],DDDDDOO:['周一至周五白班','Weekdays, weekends off'],DDOO:['上二休二','2 on, 2 off'],
+ DDDDOO:['上四休二','4 on, 2 off'],DO:['上一休一','1 on, 1 off'],DDDDDDODDDDDOO:['大小周（首周上六天）','Alternating 6- and 5-day weeks'],
+ DDDEENNOOO:['三白两中两夜休三天','3 day, 2 swing, 2 night, 3 off'],Oonly:['每天休息','Always off'],manual:['自定义周期','Custom cycle'],
+ month:['选择月份','Choose month'],back:['上个月','Previous month'],next:['下个月','Next month'],remove:['删除末尾班次','Delete last shift'],
+ from:['开始时间','Start'],to:['结束时间','End'],prev:['前班到 {0}','Prev. ends {0}'],nextDay:['次日 ','next day '],
+ dateError:['请选择有效的周期首日。','Choose a valid cycle start date.'],
+ timeError:['每个班次都需要不同的开始和结束时间。','Set distinct start and end times for each shift.'],
+ rangeError:['请选同一天内的时段，结束时间要晚于开始时间。','Choose a window that ends later the same day.'],
+ cycleError:['每轮填 1 至 56 天，仅用白、中、夜、休或 D、E、N、O。','Enter 1–56 days using D, E, N or O.'],
+ fileError:['无法读取设置。请选择本工具保存的 JSON 文件，最多 256 KB。','Choose a JSON file saved by this tool, up to 256 KB.'],
+ noneError:['选定月份内没有符合条件的日程。','No matching events in this range.'],
+ conflictError:['有班次重叠。请先核对前一天结束时间和当天开始时间。','Overlapping shifts. Check the previous shift end and the next start.'],
+ conflict:['有 {0} 天排班重叠，已按占用时间计算。请核对带 ! 的日期。','Overlapping shifts on {0} dates. Busy time is combined. Check dates marked !.'],
+ incomplete:['先完成班表设置','Finish the schedule first'],pending:['请检查标出的设置，再查看日期。','Check the settings before viewing dates.'],
+ intro:['两个人，哪天有空？','When are you both free?'],
+ before:['这个月有 ','You share '],after:[' 天能一起休息',' full days off'],afterSlot:[' 天都能约',' dates this month'],
+ none:['这个月没有匹配日期','No matches this month'],one:['这个月能一起休息 ','You share '],oneEnd:[' 天',' full day off'],oneSlot:['这个月能约 ','You share '],oneSlotEnd:[' 天',' date this month'],
+ upcoming:['下次是{0}。点日期可查看或调班。','Next match on {0}. Tap a date to adjust shifts.'],
+ past:['本月最后一次是 {0}。','Last match this month on {0}.'],try:['试试缩短时段，或切到其他月份。','Try a shorter window or a different month.'],
+ hint:['左右两格分别是 A、B 当天开始的班次。前夜跨天的工作也占用今天的时间。点日期可单独调班。','Each date shows A then B. Shifts from the previous day also count. Tap any date to change that day.'],
+ changes:['单日调班 · {0} 次','Date edits · {0}'],noChanges:['点月历上的日期可单独调班。','Pick a calendar date to change a shift.'],
+ occupied:['时段内有人值班','Busy during this window'],rule:['按周期','As usual'],normal:['原排 {0}','Usually {0}'],
+ dateNote:['只改这一天。其他日期仍按原周期排列。','Only this date changes. The cycle stays in place.'],
+ apply:['保存当天安排','Apply to this date'],undo:['撤回','Undo'],resetAsk:['恢复虚构班表会清除本页的设置和调班记录，继续吗？','Replace your current schedules and edits with the example?'],
+ saveHelp:['下载一份包含两人周期、班次时间和单日调整的设置文件。下次载入就能继续使用。这份文件包含作息信息，请自己保管。','Save both schedules, times and edits locally to use again later. This file contains private shift data. Keep it safe.'],
+ save:['保存班表设置 · JSON','Save settings · JSON'],load:['载入已有设置','Load settings'],loadAsk:['载入将替换当前两份班表和调班记录，继续吗？','Replace both schedules and all current edits?'],loaded:['已载入两份班表','Both schedules loaded'],
+ free:['共同空闲','Shared time'],onlyDates:['只列本月共同空闲的日期和时段，不附班表。分享前请核对。','This list contains matching dates and times only. Review it before sharing.'],
+ copy:['复制到剪贴板','Copy to clipboard'],copied:['已复制','Copied'],manualCopy:['文字已选中，可手动复制。','Text selected. Copy it manually.'],
+ choice:['导出内容','Include'],aShifts:['A 的工作班次','A shifts'],bShifts:['B 的工作班次','B shifts'],duration:['从当前月首日起','From the first of this month'],
+ months:['{0} 个月','{0} months'],oneMonth:['仅本月','This month'],count:['{0} 至 {1} · {2} 条日程','{0} to {1} · {2} events'],
+ icsInfo:['按日历当地钟表时间导入，不会自动同步。请先试导入单独的日历，重复导入可能产生重复日程。','Times follow your calendar’s local clock. Import once into a separate calendar. Repeated imports may duplicate events. No automatic updates.'],
+ personal:['只导出该人的工作班次，含跨天结束时间。文件会显示作息信息。','Includes only this person’s shifts, including overnight end times. This file reveals work patterns.'],
+ mutual:['只导出共同空闲的时段，日程标为有空。','Includes shared availability only. Events are marked as free.'],download:['下载 .ics 文件','Download .ics file'],
+ guide1:['1 · 先分别设置两人班表','1 · Set both patterns'],
+ desc1:['从 A 和 B 各选一个周期。选择一个确定是周期第一天的日期，程序会向前、向后循环推算。周末双休和大小周预设会把起点对齐到周一。','Choose a pattern for A and B. Set a known first day of each cycle. Patterns repeat backwards and forwards. Weekday presets start on Monday.'],
+ guide2:['2 · 核对起止时间','2 · Check shift times'],
+ desc2:['白、中、夜、休分别对应 D、E、N、O。时间按同一地区的当地钟表计算。全天同休要求从零点到下一个零点都没人在上班，晚餐只看指定时段。未扣除通勤或其他安排。','D, E, N and O mean day, swing, night and off. Both schedules use the same local clock. A shared day off needs a clear midnight-to-midnight window. Commutes and other plans are not included.'],
+ guide3:['3 · 逐日核实后再导出','3 · Review before exporting'],
+ desc3:['换班时点日期单独修改。橙点标出调班，箭头表示前一天的班延续到当天。节假日不会自动调整。请以实际排班为准。保存设置可下次再用，复制日期只会列出共同空闲。','Tap a date to adjust it. Orange dots mark edits. An arrow means the previous shift runs into that day. Check holidays and the official roster yourself. Save a settings file to keep changes. Copy dates to share just your overlap.']
+};
+;
+(()=>{
+const $=id=>document.getElementById(id);
+const el=(tag,txt='',cls='')=>{const n=document.createElement(tag);n.textContent=txt;if(cls)n.className=cls;return n};
+const btn=(label,fn,cls='')=>{const n=el('button',label,cls);n.onclick=fn;return n};
+const show=(n,ok)=>n.hidden=!ok;
+const svgPaths={
+ help:'M12 22a10 10 0 1 1 0-20 10 10 0 1 1 0 20M9 9a3 3 0 1 1 4 3l-1 1v1m0 3v.2',
+ folder:'M3 5h7l2 3h9v12H3zM3 10h18',close:'M6 6l12 12M6 18 18 6',
+ download:'M4 16v4h16v-4M12 3v12M7 10l5 5 5-5',
+ copy:'M8 8h13v13H8zM15 5V3H3v12h2',
+ left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',chev:'M5 9l7 7 7-7',
+ del:'M8 5h13v14H8l-6-7zM11 9l6 6m0-6-6 6',ok:'M4 12l5 5L20 6',
+ lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 4v3'
+};
+function icon(k){
+ const node=el('i'),ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+ svg.setAttribute('viewBox','0 0 24 24');node.setAttribute('aria-hidden','true');path.setAttribute('d',svgPaths[k]);svg.append(path);node.append(svg);return node;
+}
+document.querySelectorAll('i[data-icon]').forEach(n=>n.replaceWith(icon(n.dataset.icon)));
+const now=new Date(),today=Rota.number([now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-'));
+let view=Rota.monthOf(today),cfg=Rota.sample(today),who=0,mode='day',example=true,lang=location.hash==='#en'?1:0,days=[],valid=true,timer;
+const t=(id,...args)=>textPairs[id][lang].replace(/\{(\d+)\}/g,(_,i)=>args[i]);
+const err=e=>t(Object.hasOwn(textPairs,e.message)?e.message:'fileError');
+const short=c=>lang?c:'白中夜休'['DENO'.indexOf(c)];
+const chars=cycle=>[...cycle].map(short).join('');
+const person=()=>cfg.people[who];
+const week=()=>lang?['Mon','Tue','Wed','Thu','Fri','Sat','Sun']:['一','二','三','四','五','六','日'];
+const dayTitle=d=>Rota.date(d)+' · '+week()[Rota.dow(d)];
+const displayDate=d=>new Intl.DateTimeFormat(lang?'en-US':'zh-CN',{timeZone:'UTC',month:'short',day:'numeric',weekday:'short'}).format(new Date(Rota.date(d)+'T00:00:00Z'));
+const full=w=>w[0]===0&&w[1]===1440;
+const isMeal=w=>w[0]===1110&&w[1]===1260;
+const slot=()=>full(cfg.window)?t('day'):cfg.window.map(Rota.hhmm).join('–');
+const shifts=(p,k)=>{if(k==='O')return t('O');const [a,b]=p.shifts[k];return t(k)+' '+Rota.hhmm(a)+'–'+(b<a?t('nextDay'):'')+Rota.hhmm(b)};
+const presets=['DDNNOOOO','DDDDDOO','DDOO','DDDDOO','DO','DDDDDDODDDDDOO','DDDEENNOOO','O'];
+const monday=['DDDDDOO','DDDDDDODDDDDOO'];
+const countEdits=()=>cfg.people.reduce((sum,p)=>sum+Object.keys(p.edits).length,0);
+function pressed(id,key,value){
+ $(id).querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',String(n.dataset[key]===String(value))));
+}
+function loadInputs(){
+ const p=person();
+ pressed('who','person',who);pressed('scope','mode',mode);
+ $('cycle').value=chars(p.cycle);$('anchor').value=p.anchor;
+ for(const k of 'DEN'){
+  for(const [i,s] of ['from','to'].entries())$(k+s).value=Rota.hhmm(p.shifts[k][i]);
+ }
+ const range=mode==='custom'?cfg.window:[1200,1320];
+ $('from').value=Rota.hhmm(range[0]);$('to').value=Rota.hhmm(range[1]%1440);
+}
+function inputChanged(){
+ try{
+  const c=structuredClone(cfg),p=c.people[who];
+  p.anchor=$('anchor').value;p.cycle=$('cycle').value;
+  for(const k of 'DEN')p.shifts[k]=['from','to'].map(end=>Rota.readTime($(k+end).value));
+  c.window=mode==='day'?[0,1440]:mode==='meal'?[1110,1260]:[Rota.readTime($('from').value),Rota.readTime($('to').value)||1440];
+  const updated=Rota.validate(c);
+  if(JSON.stringify(cfg.people)!==JSON.stringify(updated.people))example=false;
+  cfg=updated;render();
+ }catch(e){render(err(e))}
+}
+function render(message=''){
+ valid=!message;
+ $('demo').hidden=!example;
+ $('label').textContent=valid?view+'   /   '+slot():t('intro');
+ $('month').value=view;
+ $('monthLabel').textContent=lang?new Intl.DateTimeFormat('en-US',{year:'numeric',month:'long',timeZone:'UTC'}).format(new Date(view+'-01T00:00:00Z')):view.slice(0,4)+' 年 '+Number(view.slice(5))+' 月';
+ $('back').disabled=view<='1901-01';$('next').disabled=view>='2198-12';
+ pressed('scope','mode',mode);$('customRange').hidden=mode!=='custom';
+ $('share').disabled=!valid;$('export').disabled=!valid;$('go').disabled=!valid;
+ $('who').querySelectorAll('button').forEach(n=>n.disabled=!valid);
+ $('lang').disabled=!valid;
+ $('error').textContent=message;show($('error'),!valid);
+ $('blocked').textContent=message;show($('blocked'),!valid);show($('calendar'),valid);
+ $('days').replaceChildren();days=[];
+ const edits=countEdits();
+ $('changes').textContent=t('changes',edits);$('changes').disabled=!valid;
+ const headline=$('headline');
+ const p=person(),weekdayAligned=Rota.dow(Rota.number(p.anchor))===0;
+ $('preset').value=valid&&presets.includes(p.cycle)&&(!monday.includes(p.cycle)||weekdayAligned)?p.cycle:'manual';
+ $('length').textContent=valid?t('length',p.cycle.length):'';
+ if(!valid){headline.textContent=t('incomplete');$('subtitle').textContent=message;return}
+ days=Rota.range(cfg,view);
+ const free=days.filter(x=>x.free),next=free.find(x=>x.d>=today),all=full(cfg.window),n=free.length;
+ if(n)headline.replaceChildren(t(n===1?(all?'one':'oneSlot'):'before'),el('strong',String(n)),t(n===1?(all?'oneEnd':'oneSlotEnd'):(all?'after':'afterSlot')));
+ else headline.textContent=t('none');
+ $('subtitle').textContent=n?(next?t('upcoming',displayDate(next.d)):t('past',displayDate(free.at(-1).d))):t('try');
+ $('share').disabled=!n;
+ const grid=$('days'),pad=Rota.dow(days[0].d);
+ for(let i=0;i<pad;i++)grid.append(el('div'));
+ for(const day of days){
+  const n=btn('',()=>editDay(day),'day'+(day.free?' free':'')+(day.d===today?' today':''));
+  n.dataset.date=day.iso;
+  const line=el('span','','bar'),pair=el('span','','pair');
+  line.append(el('b',String(Number(day.iso.slice(8)))));
+  if(day.edited)line.append(el('em','','dot change'));
+  if(day.clash)line.append(el('span','!','flag'));else if(day.free)line.append(icon('ok'));
+  const info=[dayTitle(day.d),t(day.free?'matched':'occupied')];
+  day.both.forEach((v,i)=>{
+    const chip=el('span',short(v.code),'chip '+v.code);
+    if(v.carry)chip.append(el('span','↳','carry'));
+    pair.append(chip);
+    const label='AB'[i]+' '+shifts(cfg.people[i],v.code)+(v.carry?' · '+t('prev',Rota.hhmm(v.carry)):'');
+    info.push(label);
+  });
+  if(day.edited)info.push(t('edited'));
+  if(day.clash)info.push(t('conflictError'));
+  n.title=info.join('\n');n.setAttribute('aria-label',info.join('. '));
+  if(day.d===today)n.setAttribute('aria-current','date');
+  n.append(line,pair);grid.append(n);
+ }
+ const conflict=days.filter(day=>day.clash).length;
+ $('explain').textContent=conflict?t('conflict',conflict):t('hint');
+ $('explain').classList.toggle('warning',!!conflict);
+}
+function translate(){
+ document.documentElement.lang=lang?'en':'zh-CN';
+ document.title=lang?'Together · Shared days off for rotating shifts | Shiye Lab':'同休历 · 两人倒班日历与共同休息日查询 | 拾页工坊';
+ document.querySelectorAll('[data-t]').forEach(n=>n.textContent=t(n.dataset.t));
+ for(const key of ['guide','back','next','month','remove','close','from','to'])$(key).setAttribute('aria-label',t(key));
+ $('lang').textContent=lang?'中文':'English';
+ $('legendAB').textContent=t('order');$('week').replaceChildren(...week().map(w=>el('span',w)));
+ $('preset').replaceChildren(...presets.map(k=>new Option(t(k==='O'?'Oonly':k),k)),new Option(t('manual'),'manual'));
+ $('buttons').replaceChildren();$('times').replaceChildren();
+ for(const k of 'DENO'){
+   const button=btn(t(k),()=>{if($('cycle').value.length<128)$('cycle').value+=short(k);inputChanged()},k);
+   button.dataset.code=k;$('buttons').append(button);
+   if(k==='O')continue;
+   const box=el('div');box.append(el('b',t(k),'chip '+k));
+   for(const name of ['from','to']){
+    const input=el('input');input.type='time';input.id=k+name;input.required=true;
+    input.setAttribute('aria-label',t(k)+' '+t(name));input.oninput=inputChanged;
+    if(name==='to')box.append(el('span','–'));box.append(input);
+   }
+   $('times').append(box);
+ }
+ loadInputs();render();
+}
+function navigate(m){if(m>='1901-01'&&m<='2198-12'){view=m;render(valid?'':$('error').textContent)}else $('month').value=view}
+$('back').onclick=()=>navigate(Rota.move(view,-1));$('next').onclick=()=>navigate(Rota.move(view,1));
+$('now').onclick=()=>navigate(Rota.monthOf(today));
+$('month').onchange=e=>navigate(e.target.value);
+$('lang').onclick=()=>{lang=1-lang;translate()};
+$('scope').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ mode=b.dataset.mode;inputChanged();
+};
+$('who').onclick=e=>{
+ const b=e.target.closest('button');if(!b||!valid)return;
+ who=Number(b.dataset.person);loadInputs();render();
+};
+$('preset').onchange=e=>{
+ const v=e.target.value;
+ if(v==='manual'){$('cycle').focus();$('cycle').select();return}
+ if(monday.includes(v)){
+  let d=today;try{d=Rota.number($('anchor').value)}catch{}
+  $('anchor').value=Rota.date(d-Rota.dow(d));
+ }
+ $('cycle').value=chars(v);inputChanged();
+};
+$('remove').onclick=()=>{$('cycle').value=$('cycle').value.slice(0,-1);inputChanged()};
+for(const id of ['anchor','from','to','cycle'])$(id).oninput=inputChanged;
+$('reset').onclick=()=>{
+ if(!example&&!confirm(t('resetAsk')))return;
+ cfg=Rota.sample(today);mode='day';who=0;view=Rota.monthOf(today);example=true;loadInputs();render();
+};
+$('go').onclick=()=>$('board').scrollIntoView({block:'start',behavior:'smooth'});
+$('edit').onclick=()=>$('settings').scrollIntoView({block:'start',behavior:'smooth'});
+$('offline').hidden=location.protocol==='file:';
+;
+function modal(title,...items){
+ $('dialogTitle').textContent=title;$('body').replaceChildren(...items);$('dialog').showModal();$('dialog').scrollTop=0;
+}
+const close=()=>$('dialog').close();
+$('close').onclick=close;
+$('dialog').onclose=()=>$('body').replaceChildren();
+function tell(s){
+ $('toast').textContent=s;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3400);
+}
+function download(name,data,type){
+ const a=el('a'),url=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.href=url;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+function editDay(day){
+ const state=structuredClone(cfg),summary=el('p'),parts=[summary],draw=[];
+ function update(){
+  const target=Rota.day(state,day.d);
+  summary.textContent=slot()+' · '+t(target.free?'matched':'occupied')+(target.clash?' · '+t('conflictError'):'');
+  summary.classList.toggle('warning',target.clash);
+  draw.forEach((f,i)=>f(target.both[i]));
+ }
+ state.people.forEach((p,i)=>{
+  const heading=el('h3','AB'[i]+' · '+t(i?'second':'first')),info=el('p'),bar=el('div','','seg');
+  const regular=Rota.base(p,day.d);
+  for(const key of ['','D','E','N','O']){
+    const b=btn(t(key||'rule'),()=>{
+     if(key)p.edits[day.iso]=key;else delete p.edits[day.iso];update();
+    });
+    b.dataset.choice=key;bar.append(b);
+  }
+  draw.push(v=>{
+    const current=p.edits[day.iso]||'';
+    for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.choice===current));
+    info.textContent=[shifts(p,v.code),v.carry?t('prev',Rota.hhmm(v.carry)):'',current?t('normal',t(regular)):''].filter(Boolean).join(' · ');
+  });
+  parts.push(heading,info,bar);
+ });
+ update();
+ const apply=btn(t('apply'),()=>{
+  try{
+    const next=Rota.validate(state);
+    if(JSON.stringify(cfg.people)!==JSON.stringify(next.people))example=false;
+    cfg=next;close();render();document.querySelector('[data-date="'+day.iso+'"]')?.focus({preventScroll:true});
+  }catch(e){summary.textContent=err(e);summary.className='warning'}
+ },'main');
+ modal(dayTitle(day.d),...parts,el('p',t('dateNote')),apply);
+}
+$('changes').onclick=()=>{
+ const body=el('div');
+ const refresh=()=>{
+  const changes=cfg.people.flatMap((p,i)=>Object.entries(p.edits).map(([iso,code])=>({iso,code,i}))).sort((a,b)=>a.iso.localeCompare(b.iso));
+  body.replaceChildren();
+  if(!changes.length)body.append(el('p',t('noChanges')));
+  for(const {iso,code,i} of changes){
+    const row=el('div','','actionRow'),item=btn(iso+' · '+'AB'[i]+' · '+t(code),()=>{
+      close();navigate(iso.slice(0,7));$('board').scrollIntoView();
+    },'link');
+    row.append(item,btn(t('undo'),()=>{delete cfg.people[i].edits[iso];render();refresh()}));body.append(row);
+  }
+ };
+ refresh();modal(t('edited'),body);
+};
+$('guide').onclick=()=>{
+ const parts=[];
+ for(let i=1;i<=3;i++)parts.push(el('h3',t('guide'+i)),el('p',t('desc'+i)));
+ modal(t('guide'),...parts);
+};
+$('backup').onclick=()=>{
+ const save=btn(t('save'),()=>{download('together-settings.json',JSON.stringify(cfg,null,2),'application/json');close()},'main');
+ save.disabled=!valid;
+ modal(t('backup'),el('p',t('saveHelp')),save,btn(t('load'),()=>$('import').click(),'wide'));
+};
+$('import').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{
+  if(file.size>262144||!file.name.toLowerCase().endsWith('.json'))throw Error('fileError');
+  const next=Rota.validate(JSON.parse(await file.text()));
+  if(!$('dialog').open||(!example&&!confirm(t('loadAsk'))))return;
+  cfg=next;example=false;who=0;mode=full(cfg.window)?'day':isMeal(cfg.window)?'meal':'custom';
+  close();loadInputs();render();tell(t('loaded'));
+ }catch{
+  const area=$('body');
+  if(!$('dialog').open)return;
+  area.querySelector('.warning')?.remove();const warning=el('p',t('fileError'),'warning');warning.setAttribute('role','alert');area.append(warning);
+ }
+};
+$('share').onclick=()=>{
+ const message=el('textarea');message.readOnly=true;message.setAttribute('aria-label',t('free'));message.spellcheck=false;
+ message.value=[(example?t('sample')+' · ':'')+t('free')+' · '+slot(),...days.filter(d=>d.free).map(x=>dayTitle(x.d))].join('\n');
+ const info=el('p',t('onlyDates'));
+ const copy=btn(t('copy'),async()=>{
+  try{await navigator.clipboard.writeText(message.value);close();tell(t('copied'))}
+  catch{message.focus();message.select();info.textContent=t('manualCopy')}
+ },'main');
+ modal(t('list'),info,message,copy);
+};
+function select(id,pairs){
+ const n=el('select');n.id=id;
+ for(const [k,v] of pairs)n.add(new Option(v,k));
+ return n;
+}
+function label(id,key){const n=el('label',t(key));n.htmlFor=id;return n}
+$('export').onclick=()=>{
+ const type=select('type',[['free',t('free')],['A',t('aShifts')],['B',t('bShifts')]]);
+ const duration=select('duration',[1,3,6,12].map(k=>[k,k===1?t('oneMonth'):t('months',k)]));
+ const count=el('p'),note=el('p'),hint=el('p',t('icsInfo'));
+ let records=[];
+ const save=btn(t('download'),()=>{
+  if(!records.length)return;
+  const titles={};for(const k of ['free','D','E','N'])titles[k]=(example?t('sample')+' · ':'')+(k==='free'?'':type.value+' · ')+t(k);
+  const seed=Array.from(crypto.getRandomValues(new Uint8Array(12)),n=>n.toString(16).padStart(2,'0')).join('');
+  const file=Rota.ics(records,titles,seed);
+  download((example?'example-':'')+'together-'+type.value+'-'+view+'-'+duration.value+'m.ics',file,'text/calendar;charset=utf-8');
+  close();
+ },'main');
+ function refresh(){
+  records=[];note.textContent=type.value==='free'?t('mutual')+' '+slot():t('personal');
+  try{
+    const range=Rota.range(cfg,view,Number(duration.value));
+    records=Rota.events(cfg,range,type.value);count.textContent=t('count',range[0].iso,range.at(-1).iso,records.length);
+    if(!records.length)count.textContent+=' · '+t('noneError');
+  }catch(e){count.textContent=err(e)}
+  save.disabled=!records.length;count.classList.toggle('warning',save.disabled);
+ }
+ type.onchange=duration.onchange=refresh;refresh();
+ modal(t('export')+(example?' · '+t('sample'):''),label('type','choice'),type,label('duration','duration'),duration,count,note,hint,save);
+};
+translate();
+})();</script>
+</body></html>

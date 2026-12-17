@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[同休历](https://nnnaughtydog.github.io/shiye-lab/together/)**　填两个人的循环班表，找共同休息日或能一起吃饭的晚上。支持跨夜、临时调班和 ICS 导出。
+
 - **[拣货簿](https://nnnaughtydog.github.io/shiye-lab/picklist/)**　粘贴待发货订单，按商品、规格和货位汇总件数。拣齐后按订单核对装包，可打印或导出 CSV。
 
 - **[对轴](https://nnnaughtydog.github.io/shiye-lab/captions/)**　字幕慢了半秒？合并两份中英字幕、调整 SRT 时间轴，还能配本地视频预览。
@@ -11,6 +13,14 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 找两个人都有空的日子
+
+在[同休历](https://nnnaughtydog.github.io/shiye-lab/together/)分别为 A、B 选择周期，填入各自周期第一天的日期，检查白班、中班和夜班时间。也可以直接输入「白白夜夜休休休休」这样的排班顺序。点某一天可调班，其他日期仍按原周期计算。
+
+例如周五晚八点上夜班，周六早八点下班。周六就算没有新班，也不算整天同休。想约晚饭就选晚餐时段，工具会核对那段时间两人有没有上班。两份班表按同一当地时间比较，节假日和临时变更要自己标明。
+
+「复制日期」只列出匹配的时间。「导出日历」可下载共同空闲时段或单人的工作班次，支持 1、3、6、12 个月。ICS 文件按日历当地时间解释，导入后不会自动更新，建议先在独立日历试用。刷新前用「保存与载入」下载设置。可[下载单个 HTML](https://nnnaughtydog.github.io/shiye-lab/together/index.html) 断网使用。
 
 ## 把待发订单变成拣货单
 
@@ -28,9 +38,11 @@
 
 ## 反馈
 
-欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
+欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Together](https://nnnaughtydog.github.io/shiye-lab/together/#en) compares two rotating schedules in the same local time. Set the first day of each pattern, adjust individual dates, then look for full days off or a shared time window. Overnight shifts carry into the next morning. Copy just the matching dates or export an ICS file. Save settings to a local file before reloading.
 
 [Picklist](https://nnnaughtydog.github.io/shiye-lab/picklist/#en) turns ready-to-ship rows into a consolidated pick list and per-order packing checklist. Paste a table or choose a CSV or TSV. Include a header and an order number on every row. Check variants, sizes and bin locations before picking. Print or export filtered results before reloading. The sample uses six fictional orders.
 
