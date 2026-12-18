@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[拼印](https://nnnaughtydog.github.io/shiye-lab/prints/)**　把不同照片排成圆贴或小卡，按毫米定尺寸，逐张调份数和取景。导出带 50 mm 校准线的打印 PDF。
+
 - **[同休历](https://nnnaughtydog.github.io/shiye-lab/together/)**　填两个人的循环班表，找共同休息日或能一起吃饭的晚上。支持跨夜、临时调班和 ICS 导出。
 
 - **[拣货簿](https://nnnaughtydog.github.io/shiye-lab/picklist/)**　粘贴待发货订单，按商品、规格和货位汇总件数。拣齐后按订单核对装包，可打印或导出 CSV。
@@ -13,6 +15,14 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 把圆贴和照片按毫米拼到一页
+
+打开[拼印](https://nnnaughtydog.github.io/shiye-lab/prints/)试试 5 款原创图案。A4 纸、直径 58 mm、间隔 3 mm、最小边距 10 mm 时，一页可放 3 列 4 行。点缩略图或纸上的图案，单独调整份数、放大和取景。铺满会裁边，选「全图留白」可以保留四角。照片模式可输入宽高。
+
+首次选图会替换示例。每批最多 20 张 JPG、PNG 或 WebP 静态图片、240 份、12 页。单张不超过 15 MB 和 5500 万像素。透明背景合成白色，PDF 内图片以 JPEG 存储。蓝框和空位虚线不会印出。用 PDF 阅读器选择对应纸张和实际大小 100%，先试印一页，检查底部两端刻度中心是否相距 50 mm。工艺包边要自行计入尺寸。工具适合手工裁切，不提供预切纸套版。
+
+刷新页面会清空图片。[下载单个 HTML](https://nnnaughtydog.github.io/shiye-lab/prints/index.html) 后也可以断网排版。
 
 ## 找两个人都有空的日子
 
@@ -41,6 +51,8 @@
 欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Print Sheet](https://nnnaughtydog.github.io/shiye-lab/prints/#en) arranges photos or round stickers on A4, A5, Letter or 4 × 6 inch paper. Enter the cut size in millimetres, choose copies and framing per photo, then download a PDF. Print at actual size, with scaling disabled. Check the 50 mm test line before cutting. For hand trimming, without alignment to pre-cut sheets.
 
 [Together](https://nnnaughtydog.github.io/shiye-lab/together/#en) compares two rotating schedules in the same local time. Set the first day of each pattern, adjust individual dates, then look for full days off or a shared time window. Overnight shifts carry into the next morning. Copy just the matching dates or export an ICS file. Save settings to a local file before reloading.
 
