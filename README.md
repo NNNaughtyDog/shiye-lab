@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[跟读带](https://nnnaughtydog.github.io/shiye-lab/listen/)**　把录音按停顿分段，挑出想练的句子。每遍后自动留出复述时间，下载带留白的 WAV 练习带。
+
 - **[拼印](https://nnnaughtydog.github.io/shiye-lab/prints/)**　把不同照片排成圆贴或小卡，按毫米定尺寸，逐张调份数和取景。导出带 50 mm 校准线的打印 PDF。
 
 - **[同休历](https://nnnaughtydog.github.io/shiye-lab/together/)**　填两个人的循环班表，找共同休息日或能一起吃饭的晚上。支持跨夜、临时调班和 ICS 导出。
@@ -15,6 +17,14 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 听一句，停一下，自己说一遍
+
+打开[跟读带](https://nnnaughtydog.github.io/shiye-lab/listen/)，点播放试试四段合成琴音。换成自己的外语录音后，选择要练的段落，设置播放次数和留白。比如每段播两遍，留白三秒，就会听见第一句、停三秒、再听第一句、再停三秒，之后才轮到下一句。点「下载练习带 WAV」保存整套练习，最后一次跟读也会保留。
+
+分段只看声音大小和停顿。背景音乐和连读可能影响结果。点一行可以单独试听、修改起止秒数、调整切点或合并下一段。合并会带回中间的原始停顿。输入支持浏览器能解码的 MP3、WAV 等，最多 5 分钟、30 MB。一次可导出最多 200 段、15 分钟的单声道 24 kHz、16 位 PCM WAV，片段两端有短淡入淡出。
+
+录音在本机处理，无需麦克风。刷新后清空，请先下载练习带。也可以[下载单个 HTML](https://nnnaughtydog.github.io/shiye-lab/listen/index.html) 断网使用。
 
 ## 把圆贴和照片按毫米拼到一页
 
@@ -51,6 +61,8 @@
 欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Echo Tape](https://nnnaughtydog.github.io/shiye-lab/listen/#en) turns a local recording into a listen-and-repeat track. Review cuts based on pauses, adjust boundaries and choose which parts to repeat. Leave an equal, longer or fixed pause after each play. Export the checked parts as one mono WAV, including the final pause. Up to 5 minutes or 30 MB of source audio and 15 minutes of output. No microphone or upload.
 
 [Print Sheet](https://nnnaughtydog.github.io/shiye-lab/prints/#en) arranges photos or round stickers on A4, A5, Letter or 4 × 6 inch paper. Enter the cut size in millimetres, choose copies and framing per photo, then download a PDF. Print at actual size, with scaling disabled. Check the 50 mm test line before cutting. For hand trimming, without alignment to pre-cut sheets.
 
