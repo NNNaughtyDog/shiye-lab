@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[轮场表](https://nnnaughtydog.github.io/shiye-lab/courts/)**　双打球局按人数分配上场和轮休，尽量换搭档。点昵称查个人赛程，下载当轮对阵图发给球友。
+
 - **[跟读带](https://nnnaughtydog.github.io/shiye-lab/listen/)**　把录音按停顿分段，挑出想练的句子。每遍后自动留出复述时间，下载带留白的 WAV 练习带。
 
 - **[拼印](https://nnnaughtydog.github.io/shiye-lab/prints/)**　把不同照片排成圆贴或小卡，按毫米定尺寸，逐张调份数和取景。导出带 50 mm 校准线的打印 PDF。
@@ -17,6 +19,14 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 球友多，场地少，下一轮谁上场？
+
+打开[轮场表](https://nnnaughtydog.github.io/shiye-lab/courts/)，先试试 10 位虚构球友、2 片场地、5 轮的安排。每人打 4 场、休 1 轮。点昵称看每轮的搭档和场地，点轮次切换对阵图。可以下载本轮 PNG、全程 TXT，或打印整份安排。
+
+点「改名单和场次」，填入 4 至 32 个不同的昵称。每片场地每轮上 4 人，优先让上场少、等待久的人打，尽量减少重复搭档。每轮结束时累计场次最多相差 1 场。如果再加几轮就能让大家场次相同，设置页会给出 30 轮以内的最近方案和结束时间。重新抽签会重排所有轮次。时长要算上换场，(+1) 表示次日。
+
+名单在浏览器内处理，刷新页面会清空。导出文件包含昵称，分享前请核对。[离线 HTML](https://nnnaughtydog.github.io/shiye-lab/courts/index.html) 只带虚构示例。
 
 ## 听一句，停一下，自己说一遍
 
@@ -58,9 +68,11 @@
 
 ## 反馈
 
-欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
+欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实名单、班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Court Rotation](https://nnnaughtydog.github.io/shiye-lab/courts/#en) plans doubles for 4 to 32 players. Enter aliases, courts, rounds and timing. Players with fewer games go first. The planner tries to avoid repeat partners. Tap a name for their schedule or export a round as a PNG. The entire draw is available as text or in print. Downloads include player names. The offline app starts with fictional examples.
 
 [Echo Tape](https://nnnaughtydog.github.io/shiye-lab/listen/#en) turns a local recording into a listen-and-repeat track. Review cuts based on pauses, adjust boundaries and choose which parts to repeat. Leave an equal, longer or fixed pause after each play. Export the checked parts as one mono WAV, including the final pause. Up to 5 minutes or 30 MB of source audio and 15 minutes of output. No microphone or upload.
 
