@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[省料尺](https://nnnaughtydog.github.io/shiye-lab/strips/)**　填零件长度、数量、锯缝和已有余料，估算新料根数。照着分段图逐件勾选，留下可供下次使用的余料单。
+
 - **[轮场表](https://nnnaughtydog.github.io/shiye-lab/courts/)**　双打球局按人数分配上场和轮休，尽量换搭档。点昵称查个人赛程，下载当轮对阵图发给球友。
 
 - **[跟读带](https://nnnaughtydog.github.io/shiye-lab/listen/)**　把录音按停顿分段，挑出想练的句子。每遍后自动留出复述时间，下载带留白的 WAV 练习带。
@@ -19,6 +21,14 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 有两段余料，还要买几根新料？
+
+打开[省料尺](https://nnnaughtydog.github.io/shiye-lab/strips/)，试试 10 个虚构零件。每根新料 2400 毫米，每刀锯缝 3 毫米。原本需要 3 根新料，加入 805 和 610 毫米两段旧料后，只需 2 根。点图下的零件可勾选进度。打印或下载排料单，再将余料单粘贴到下次的「已有余料」栏。
+
+每行填写长度、数量和可选名称，例如 `780 x 4 竖条`。零件与余料各最多 240 件，均按同一单位、同一截面和可用净长计算。可填毫米或英寸，切换单位不换算数值。每根横条按自己的长度缩放。末件恰好用完时免计最后一刀，其余情况计入完整锯缝。未达到长度下限的方案可能还有优化空间。
+
+只规划直条分段，不计算板材拼排或斜接。刷新后清空输入和勾选，也可[下载单个 HTML](https://nnnaughtydog.github.io/shiye-lab/strips/index.html) 后离线使用。
 
 ## 球友多，场地少，下一轮谁上场？
 
@@ -71,6 +81,8 @@
 欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实名单、班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Cut Planner](https://nnnaughtydog.github.io/shiye-lab/strips/#en) estimates how many new lengths to buy for a linear cut list. Include existing offcuts and the width lost to each cut. Use one unit and cross section throughout. Inch fractions such as `18 1/2 x 2 Rail` work too. Compare the layout with the length lower bound. Check off individual parts, print the plan or reuse the offcut list on your next job.
 
 [Court Rotation](https://nnnaughtydog.github.io/shiye-lab/courts/#en) plans doubles for 4 to 32 players. Enter aliases, courts, rounds and timing. Players with fewer games go first. The planner tries to avoid repeat partners. Tap a name for their schedule or export a round as a PNG. The entire draw is available as text or in print. Downloads include player names. The offline app starts with fictional examples.
 
