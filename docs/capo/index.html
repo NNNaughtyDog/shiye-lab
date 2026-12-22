@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; connect-src 'none'; form-action 'none'">
+<meta name="description" content="吉他弹唱变调夹与和弦移调工具。输入原调和弦，找出熟悉的指法，试听实际响音，导出练习卡。Compare guitar capo positions and transpose chords offline.">
+<link rel="canonical" href="https://nnnaughtydog.github.io/shiye-lab/capo/">
+<title>夹几品 · 和弦移调与变调夹 | 拾页工坊</title>
+<style>:root{--ink:#282142;--purple:#5134aa;--dark:#281e48;--muted:#655f78;--gold:#ffbf59;--line:#dedce7;--lav:#ece7fb;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(92%,1096px);color:var(--ink);background:#f7f6f1;font:16px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+a,button,input,textarea{color:inherit;font:inherit;min-width:0}
+a{text-decoration:none}
+button,summary,input{cursor:pointer;touch-action:manipulation}
+button{border:1px solid #d5d0e0;padding:9px 14px;min-height:43px;background:white;border-radius:11px;font-size:14px;line-height:1.35;font-weight:650}
+button:disabled{opacity:.42;cursor:default}
+button:not(:disabled):hover{border-color:var(--purple)}
+button.link,a{color:var(--purple)}
+button.link{border:0;background:transparent;padding:6px 1px}
+button.link:hover,a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #9961cc;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{letter-spacing:-.03em}
+h2,label{font-size:17px;font-weight:700}
+h3{font-size:16px}
+p,footer{color:var(--muted);font-size:15px}
+.row,.between,header,footer,.brand,h1,.stepper,.spelling,.legend,.controls,.tempo,.exports{display:flex;align-items:center;gap:12px}
+header,footer,.between,.stepper,.controls{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line)}
+.brand{font-size:19px;color:var(--ink);gap:10px}
+#lang{min-height:36px;background:none}
+.intro{margin:28px 0 25px}
+h1{font-size:clamp(35px,4vw,47px);line-height:1.2}
+.intro p{font-size:17px;margin-top:8px}
+.layout{display:grid;grid-template-columns: minmax(0, .91fr) minmax(0,1.52fr);gap:23px;align-items:start}
+section,aside,#error{background:#fff;border:1px solid var(--line);border-radius:20px;min-width:0}
+section{box-shadow:0 6px 20px #2c235905}
+.setup{padding:16px 21px 20px}
+textarea{display:block;width:100%;margin:4px 0 7px;border-radius:12px;background:#faf9fd;border:1px solid #c9c4d8;padding:11px 13px;font:600 19px/1.55 Consolas,monospace;resize:vertical;min-height:66px}
+textarea[aria-invalid]{background:#fff2eb;border-color:#b5491f}
+.hint,.privacy{font-size:14px;line-height:1.6}
+.step{margin:16px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.stepper{background:#f4f2f9;border-radius:13px;padding:5px 6px;margin-top:5px}
+.stepper button{font-size:24px;padding:3px;min-width:46px}
+#change{font-weight:700;font-size:16px;text-align:center}
+#positions{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin:6px 0 11px}
+#positions button{padding:6px 0;font-size:16px;position:relative;font-weight:650;background:#fbfbfd}
+#positions button[aria-pressed=true]{color:white;background:var(--purple);border-color:var(--purple)}
+#positions .best:after{content:"";width:7px;height:7px;background:#f9ae3a;position:absolute;border-radius:50%;right:5px;top:5px}
+#settings{border-top:1px solid var(--line);padding-top:15px;margin-top:17px}
+summary{font-size:15px;font-weight:650}
+#settings .between{margin-top:8px}
+#settings textarea{font-size:16px}
+.spelling{gap:7px;font-size:14px;margin-top:13px;font-weight:600;cursor:pointer}
+input{accent-color:var(--purple)}
+.spelling input{height:17px;width:17px;flex-shrink:0}
+.results{min-width:0}
+.stage{overflow:hidden;padding-bottom:19px}
+#banner{position:relative;overflow:hidden;background:var(--dark);padding:24px 25px;color:white;isolation:isolate}
+#banner:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(circle at 97% 22%,transparent 0 96px,#ab93ee29 97px 111px,#ab93ee1b 112px 126px,#ab93ee12 127px 141px,#ab93ee0a 142px 156px,transparent 157px)}
+#verdict{font-weight:650;font-size:17px}
+#tag{font-size:13px;color:#ffe0a6;border:1px solid #9282a2;border-radius:24px;padding:4px 12px;white-space:nowrap}
+#crux{font-size:clamp(30px,3.8vw,46px);font-weight:700;letter-spacing:-.025em;line-height:1.23;margin:13px 0 9px;color:var(--gold);overflow-wrap:anywhere;white-space:pre-wrap}
+#match{color:#e0d9fa;font-size:15px}
+#pairing{padding:20px 24px}
+.legend{color:var(--muted);font-size:14px;margin-bottom:12px;gap:8px}
+.legend .arr{color:var(--purple);font-weight:bold;font-size:18px}
+.push{margin-left:auto}
+#chords{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.pair{padding:13px 3px 15px;display:grid;align-content:center;justify-items:center;gap:5px;border:1px solid #e4dff2;background:#f4f1fb;overflow-wrap:anywhere;line-height:1.22;border-radius:15px}
+.pair>span,.pair>b{display:block;max-width:100%;min-width:0}
+.pair>span{font-size:21px;color:#4f4769}
+.pair i{font-size:16px;color:#8c76bc;font-style:normal}
+.pair>b{font-size:clamp(25px,2.4vw,32px);color:var(--purple)}
+.pair.long>span,.pair.long>b{font-size:17px}
+.pair.playing{border-color:#db8e16;background:#ffedc5;box-shadow:0 0 0 2px var(--gold)}
+.pair.unfamiliar b{text-decoration:underline dotted;text-underline-offset:5px}
+.controls{margin:0 24px;padding-top:17px;border-top:1px solid var(--line);flex-wrap:wrap}
+.primary{min-width:123px;padding:12px 19px;background:var(--purple);color:white;border:none;font-size:15px}
+.primary:hover{background:#442b90}
+.tempo{font-size:14px;font-weight:550;gap:10px;justify-content:space-between}
+.tempo input{width:128px}
+#bpm{min-width:65px;text-align:right}
+#playHint{margin:13px 24px 0;font-size:13px}
+.exports{gap:9px;margin:16px 0;flex-wrap:wrap}
+.exports button{flex:1 1 auto;padding:10px 8px;min-height:46px}
+#png{background:var(--gold);border-color:transparent;color:var(--dark)}
+aside{padding:18px 22px;background:#eeebf6;border:0;border-radius:14px}
+aside p,.guide p{font-size:14px;line-height:1.75;margin-top:5px}
+#notice:not(:empty){margin:0 0 13px;color:#883616}
+#error{background:#fff0df;border-color:#efb87a;padding:23px 24px;color:#833519;overflow-wrap:anywhere}
+.guide{margin-top:21px;border-block:1px solid #dcdbe2;padding:17px 0}
+.guide p{max-width:920px;margin-top:10px}
+#types{font-family:Consolas,monospace;color:var(--purple)}
+.privacy{margin:18px 0 24px}
+footer{padding-bottom:32px;font-size:14px}
+@media(max-width:1000px){
+ .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:15px}
+ .setup{padding-inline:16px}
+ #banner,#pairing{padding-inline:18px}
+ .controls,#playHint{margin-inline:18px}
+ .tempo input{width:98px}
+ .primary{min-width:100px;padding-inline:14px}
+ #chords{gap:7px}
+}
+@media(max-width:800px){
+ body{width:min(92%,620px)}
+ .layout{grid-template-columns:100%;gap:16px}
+ .intro{margin:20px 0}
+ .intro p{font-size:15px}
+ #banner{padding:18px}
+ #pairing{padding-block:16px}
+ #crux{font-size:36px}
+ .setup{padding-top:12px}
+ .step{margin-top:11px;padding-top:5px}
+}
+@media(max-width:510px){
+ header{height:61px}
+ .brand{gap:6px;font-size:16px}
+ .brand svg{width:27px}
+ .row{gap:10px}
+ #lang{padding:6px 9px}
+ header button{font-size:13px}
+ h1{font-size:32px;gap:8px}
+ h1 svg{width:38px;height:38px}
+ .intro{margin:16px 0}
+ .intro p{font-size:14px;margin-top:6px}
+ .setup{padding:9px 15px 15px}
+ textarea{font-size:18px;margin-top:0;padding:8px 11px}
+ h2,label{font-size:16px}
+ #settings{padding-top:13px;margin-top:13px}
+ .hint,#playHint,aside p{font-size:13px}
+ .stage{padding-bottom:15px}
+ #banner{padding:16px}
+ #verdict{font-size:15px}
+ #crux{font-size:29px;margin:9px 0}
+ #tag{font-size:12px;padding:4px 9px}
+ #match,.legend{font-size:13px}
+ #pairing{padding:12px}
+ .pair{border-radius:11px;padding:11px 2px;gap:4px}
+ .pair>span{font-size:17px}
+ .pair>b{font-size:22px}
+ .pair.long>span,.pair.long>b{font-size:14px}
+ .controls,#playHint{margin-inline:14px}
+ .controls{gap:12px;padding-top:14px}
+ .primary{width:100%}
+ .tempo{display:flex;width:100%}
+ .tempo input{flex:1;width:90px}
+ .exports{gap:6px;margin:12px 0}
+ .exports button{font-size:13px;padding-inline:6px}
+ aside{padding:14px}
+ footer{font-size:12px}
+}
+@media(max-width:355px){
+ .brand{font-size:15px}
+ .row{gap:7px}
+ #positions{gap:4px}
+ #positions .best:after{width:5px;height:5px}
+ .exports button{font-size:12px;padding-inline:4px}
+}
+@media print{
+ @page{size:auto;margin:12mm}
+ body{width:100%;background:white;color:black}
+ header,footer,.setup,.intro p,aside,.controls,.exports,#notice,#playHint,.guide,.privacy,h1 svg{display:none!important}
+ .layout{display:block}
+ h1{font-size:22pt}
+ .intro{margin:0 0 6px}
+ #banner{background:white;color:black;padding:10px}
+ #banner:after{display:none}
+ #crux,#tag,#match{color:black}
+ #crux{font-size:23pt}
+ .stage{border:0;box-shadow:none;overflow:visible}
+ #pairing{padding:10px}
+ .pair{break-inside:avoid}
+ #chords{gap:6px}
+ .pair>*{color:black!important}
+}
+</style>
+</head>
+<body>
+<header>
+ <a class="brand" href="https://nnnaughtydog.github.io/shiye-lab/">
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#192f30"/><path d="M8 7h11l5 5v12H8z" fill="#fffdf5" transform="rotate(10 16 16)"/><path d="M6 13h8l2.5 2.5H27L24 26H5z" fill="#fd8550"/></svg><b data-en="Shiye Lab">拾页工坊</b>
+ </a>
+ <div class="row"><button id="offline" class="link" data-en="Save offline">下载离线版</button><button id="lang" data-en="中文">English</button></div>
+</header>
+<main>
+ <div class="intro">
+  <h1><svg aria-hidden="true" width="50" height="50" viewBox="0 0 60 60"><path fill="#fcb852" stroke="#291f47" stroke-width="3" d="M6 16C6 3 52 1 54 16S37 54 29 54C19 54 6 29 6 16Z"/><path d="M29 36V17l12-3v6l-9 2v13" stroke="#2b2149" stroke-width="3" fill="#2b2149"/><ellipse cx="25" cy="36" rx="7" ry="5" fill="#2b2149" transform="rotate(-24 25 36)"/></svg><span data-en="Capo Match">夹几品</span></h1>
+  <p data-en="Find familiar guitar shapes without changing the song’s pitch.">想换一套好按的和弦，又不想变调？</p>
+ </div>
+ <div class="layout">
+  <section class="setup">
+   <div class="between"><label for="song" data-en="Original chords">原调和弦</label><button id="demo" class="link" data-en="Example">填入示例</button></div>
+   <textarea id="song" rows="2" maxlength="4000" placeholder="Bb   F   Gm   Eb" spellcheck="false" aria-describedby="hint"></textarea>
+   <p class="hint" id="hint" data-en="Enter sounding chords without a capo. Separate with spaces or bars. No lyrics or chord charts.">按实际响音输入无夹和弦，用空格或竖线分隔。不填歌词和指法图。</p>
+   <div class="step" id="shiftPanel">
+    <div class="between"><h2 data-en="Transpose song">整首移调</h2><button class="link" id="zero" data-en="Reset pitch">回原调</button></div>
+    <div class="stepper"><button id="minus">−</button><div id="change" aria-live="polite"></div><button id="plus">+</button></div>
+   </div>
+   <div class="step" id="capoPanel">
+    <div class="between"><h2 data-en="Capo fret">变调夹位置</h2><button id="auto" class="link"></button></div>
+    <div id="positions"></div>
+    <p id="choice" class="hint"></p>
+   </div>
+   <details id="settings">
+    <summary data-en="My shapes &amp; spelling">我会的指法与升降号</summary>
+    <div class="between"><label for="known" data-en="Familiar shapes">熟悉的指法</label><button id="restore" class="link" data-en="Defaults">恢复默认</button></div>
+    <textarea id="known" rows="3" spellcheck="false" maxlength="4000"></textarea>
+    <p class="hint" data-en="Recommendations maximize familiar chords, counting repeats. Ties go to the lower fret.">推荐按熟悉指法出现次数计算，重复会计入。同分优先选低品位。</p>
+    <label class="spelling"><input id="sharps" type="checkbox"><span data-en="Prefer sharps (C♯ instead of D♭)">优先显示升号，如 C#</span></label>
+   </details>
+  </section>
+  <div class="results">
+   <div role="alert" id="error" hidden></div>
+   <div id="success">
+    <section class="stage">
+     <div id="banner">
+      <div class="between"><div id="verdict"></div><span id="tag"></span></div>
+      <div id="crux"></div>
+      <p id="match"></p>
+     </div>
+     <div id="pairing"><div class="legend"><span data-en="Sound">实际响音</span><span class="arr">↓</span><span data-en="Play these shapes">手上按法</span><span class="push" id="total"></span></div><div id="chords"></div></div>
+     <div class="controls">
+       <button id="play" class="primary"></button>
+       <label class="tempo"><span data-en="Tempo">速度</span><input id="tempo" type="range" min="60" max="160" step="5" value="100"><span id="bpm">100 BPM</span></label>
+     </div>
+     <p class="hint" id="playHint" data-en="Synth tones, two beats per chord. Tap a pair to hear it. Fret changes keep the same sounding pitch.">合成音示意，每个和弦两拍。点卡片可单听。只换品位时响音不变。</p>
+    </section>
+    <div class="exports">
+     <button id="png" data-en="Practice card · PNG">练习卡 PNG</button>
+     <button id="txt" data-en="Text · TXT">对照表 TXT</button>
+     <button id="print" data-en="Print / PDF">打印 / PDF</button>
+    </div>
+    <p id="notice" role="status"></p>
+    <aside><h3 data-en="Try it in two steps">试一试</h3><p data-en="Load the example and choose fret 3. Play G, D, Em, C to sound B♭, F, Gm, E♭. Want to sing two semitones higher? Raise the song by 2, then move the capo to fret 5. Keep the same shapes.">填入示例，夹 3 品，按 G、D、Em、C，响音是 B♭、F、Gm、E♭。想把歌升两个半音？整首移调加 2，再把夹子移到 5 品，按法不变。</p></aside>
+   </div>
+  </div>
+ </div>
+ <details class="guide">
+  <summary data-en="Input rules and limits">可用和弦与使用范围</summary>
+  <p data-en="Standard guitar tuning, full capo. Start with the actual sounding chords. If you have shapes from a capo chart, first convert them to sounding chords. This tool gives chord names, not finger positions.">适合标准调弦的吉他和全夹变调夹。原谱若已有变调夹，请先换算成实际响音再输入。这里只给出和弦名，不标注每根弦的指法。</p>
+  <p data-en="Enter up to 64 symbols per box. Use A–G with optional # or b. Slash bass notes such as D/F# are transposed too. Use one token per chord. Bars separate chords but do not set timing.">每栏最多 64 个和弦。根音用 A 至 G，可带 # 或 b。支持 D/F# 等斜杠低音，会一同移调。竖线仅作分隔，不设置节奏。</p>
+  <p data-en="Accepted suffixes include the following. Omit the suffix for a major triad.">大三和弦不用后缀。支持以下后缀。</p><p id="types"></p>
+  <p data-en="Enharmonic spellings are simplified. The preview uses a fixed synthetic voicing, not a recording or a specific guitar fingering. The recommended position depends on the shapes you list.">同音异名会简化拼写。试听使用固定排列的合成音，不模拟具体吉他指法。推荐结果取决于填入的熟悉指法。</p>
+ </details>
+ <p class="privacy" data-en="Chords stay in this tab. Export before reloading. The offline tool opens with the original exercise.">和弦只在本机处理，刷新后清空，请先导出。离线版打开时仅含原创练习示例。</p>
+</main>
+<footer><span data-en="Shiye Lab · AI-assisted">拾页工具 · AI 辅助制作</span><a href="https://github.com/NNNaughtyDog/shiye-lab/issues" data-en="Feedback ↗">问题反馈 ↗</a></footer>
+<noscript>需要启用 JavaScript。 Please enable JavaScript.</noscript>
+<script>'use strict';
+const Capo=(()=>{
+  const flat='C Db D Eb E F Gb G Ab A Bb B'.split(' ');
+  const sharp='C C# D D# E F F# G G# A A# B'.split(' ');
+  const pitch={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  const voicings={
+    '':[0,4,7],m:[0,3,7],'7':[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],
+    sus2:[0,2,7],sus4:[0,5,7],'5':[0,7],add9:[0,4,7,14],madd9:[0,3,7,14],
+    dim:[0,3,6],dim7:[0,3,6,9],aug:[0,4,8],m7b5:[0,3,6,10],
+    '6':[0,4,7,9],m6:[0,3,7,9],'9':[0,4,7,10,14],maj9:[0,4,7,11,14],m9:[0,3,7,10,14],
+    '7sus4':[0,5,7,10]
+  };
+  const practice='Bb   F   Gm   Eb';
+  const preset='C D E G A Am Dm Em A7 D7 E7 G7 Am7 Em7 Cadd9 Dsus4 Asus4';
+  const mod=n=>(n%12+12)%12;
+  const pc=(letter,alter)=>mod(pitch[letter.toUpperCase()]+(alter==='#'?1:alter==='b'?-1:0));
+  function chord(word){
+    const m=/^([A-Ga-g])([b#]?)([^/]*)(?:\/([A-Ga-g])([b#]?))?$/.exec(word.replaceAll('♯','#').replaceAll('♭','b'));
+    if(!m)return null;
+    const type=({M7:'maj7',M9:'maj9',maj:'',min:'m',min7:'m7',sus:'sus4',M:''})[m[3]]??m[3];
+    if(!Object.hasOwn(voicings,type))return null;
+    return {root:pc(m[1],m[2]),type,bass:m[4]?pc(m[4],m[5]):null};
+  }
+  function parse(text){
+    if(text.length>2000)return {error:'size'};
+    const words=text.split(/[\s,，、|｜]+/).filter(Boolean);
+    if(!words.length)return {error:'empty'};
+    if(words.length>64)return {error:'size'};
+    const list=[];
+    for(const word of words){
+      const c=chord(word);
+      if(!c)return {error:'symbol',at:list.length+1,word:word.slice(0,20)};
+      list.push(c);
+    }
+    return {list};
+  }
+  function name(c,delta,useSharp=false){
+    const notes=useSharp?sharp:flat;
+    return notes[mod(c.root+delta)]+c.type+(c.bass===null?'':'/'+notes[mod(c.bass+delta)]);
+  }
+  function plan(input,known,shift,useSharp=false){
+    if(!Number.isInteger(shift)||Math.abs(shift)>6)throw Error('Shift out of range');
+    const song=parse(input),easy=parse(known);
+    if(song.error)return {...song,field:'song'};
+    if(easy.error)return {...easy,field:'known'};
+    const set=new Set(easy.list.map(c=>name(c,0,useSharp)));
+    const sound=song.list.map(c=>name(c,shift,useSharp));
+    const options=Array.from({length:12},(_,fret)=>{
+      const shapes=song.list.map(c=>name(c,shift-fret,useSharp));
+      const match=shapes.map(s=>set.has(s));
+      return {fret,shapes,match,hits:match.filter(Boolean).length};
+    });
+    const recommended=options.reduce((a,b)=>a.hits>=b.hits?a:b);
+    return {options,recommended,sound,shift,list:song.list};
+  }
+  // Simple pitched tones, no fingering or sampled guitar. The capo affects
+  // only the labels. Sounding pitches use the requested song transposition.
+  function notes(c,shift){
+    const bass=c.bass===null?c.root:c.bass;
+    return [36+bass+shift,...voicings[c.type].map(v=>48+c.root+shift+v)];
+  }
+  const freq=midi=>440*2**((midi-69)/12);
+  return {parse,chord,plan,name,notes,freq,practice,preset,types:Object.keys(voicings)};
+})();
+if(typeof module!=='undefined')module.exports=Capo;
+
+(()=>{
+  const $=s=>document.getElementById(s);
+  const blank='<!doctype html>\n'+document.documentElement.outerHTML;
+  const labels=[...document.querySelectorAll('[data-en]')].map(e=>[e,e.textContent]);
+  let en=location.hash==='#en',shift=0,fret=0,state=null,playing=false,timer,context,voices=[],generation=0;
+  const tr=(a,b)=>en?b:a;
+  const put=(id,t)=>$(id).textContent=t;
+  const el=(tag,c,value)=>{const n=document.createElement(tag);if(c)n.className=c;if(value!=null)n.textContent=value;return n};
+  const pitch=()=>!shift?tr('原调','Original pitch'):(shift>0?'+':'−')+Math.abs(shift)+tr(' 个半音',Math.abs(shift)===1?' semitone':' semitones');
+  const pos=i=>i?tr('夹 '+i+' 品','Capo '+i):tr('不夹','No capo');
+  const info=()=>pitch()+'  ·  '+pos(fret);
+  const shapes=()=>state.options[fret].shapes;
+  function localize(){
+    document.title=tr('夹几品 · 和弦移调与变调夹 | 拾页工坊','Capo Match · Guitar transposition | Shiye Lab');
+    document.documentElement.lang=en?'en':'zh-CN';
+    labels.forEach(([e,v])=>e.textContent=tr(v,e.dataset.en));
+    $('minus').setAttribute('aria-label',tr('降一个半音','Down one semitone'));
+    $('plus').setAttribute('aria-label',tr('升一个半音','Up one semitone'));
+    put('types',Capo.types.filter(Boolean).join(' · '));
+  }
+  $('lang').onclick=()=>{location.hash=en?'zh':'en'};
+  addEventListener('hashchange',()=>{en=location.hash==='#en';localize();render()});
+  const playLabel=()=>put('play',playing?tr('■　停止','■  Stop'):tr('▶　试听响音','▶  Play sounds'));
+  function stop(){
+    ++generation;clearTimeout(timer);
+    for(const v of voices){try{v.stop();v.disconnect()}catch{}}
+    voices=[];playing=false;playLabel();
+    document.querySelectorAll('.playing').forEach(n=>n.classList.remove('playing'));
+  }
+  function sound(index,span){
+    const t=context.currentTime;
+    Capo.notes(state.list[index],shift).forEach((midi,k)=>{
+      const start=t+.018*k,note=context.createOscillator(),gain=context.createGain();
+      note.type=k===0?'sine':'triangle';note.frequency.value=Capo.freq(midi);
+      gain.gain.setValueAtTime(.0001,start);
+      gain.gain.exponentialRampToValueAtTime(k===0?.12:.082,start+.015);
+      gain.gain.exponentialRampToValueAtTime(.0001,start+span*.98);
+      note.connect(gain);gain.connect(context.destination);note.start(start);note.stop(start+span);
+      voices.push(note);
+    });
+  }
+  async function play(only){
+    stop();if(!state)return;
+    const token=generation;
+    try{
+      context??=new AudioContext();await context.resume();
+      if(token!==generation||!state)return;
+      playing=true;playLabel();
+      const duration=120/Number($('tempo').value);
+      const cards=[...$('chords').children];
+      let i=only??0;
+      function tick(){
+        if(token!==generation)return;
+        cards.forEach(n=>n.classList.remove('playing'));
+        if(i>=cards.length||only!=null&&i!==only){stop();return}
+        cards[i].classList.add('playing');
+        sound(i,duration);i++;timer=setTimeout(tick,duration*1000);
+      }
+      tick();
+    }catch{stop();put('notice',tr('无法播放，请用支持 Web Audio 的浏览器。','Audio unavailable. Use a browser with Web Audio.'))}
+  }
+  function render(){
+    stop();put('notice','');
+    for(const id of ['song','known'])$(id).removeAttribute('aria-invalid');
+    const data=Capo.plan($('song').value,$('known').value,shift,$('sharps').checked);
+    state=data.error?null:data;
+    $('error').hidden=!!state;$('success').hidden=!state;
+    $('auto').disabled=!state;put('change',pitch());
+    $('minus').disabled=shift<=-6;$('plus').disabled=shift>=6;
+    if(!state){
+      $(data.field).setAttribute('aria-invalid','true');
+      if(data.field==='known')$('settings').open=true;
+      const message={empty:tr('请至少输入一个和弦。','Enter at least one chord.'),size:tr('每栏最多 64 个和弦，2000 个字符。','Maximum 64 chords and 2,000 characters per box.'),
+        symbol:tr('第 '+data.at+' 个「'+data.word+'」无法识别。请检查拼写或看下方支持的后缀。','Unknown symbol '+data.at+' “'+data.word+'”. Check the suffix list below.')}[data.error];
+      const label=data.field==='song'?tr('原调和弦','Original chords'):tr('熟悉的指法','Familiar shapes');
+      put('error',label+' · '+message);put('choice',message);put('auto',tr('查看推荐','Suggestion'));
+      $('positions').replaceChildren();$('chords').replaceChildren();
+      return;
+    }
+    const pick=state.recommended,chosen=state.options[fret];
+    put('auto',pick.hits?tr('用推荐 · '+pos(pick.fret),'Use '+pos(pick.fret)):tr('没有匹配','No match'));
+    $('auto').disabled=!pick.hits;
+    const positions=state.options.map((o,i)=>{
+      const b=el('button',pick.hits&&i===pick.fret?'best':'',i);
+      b.setAttribute('aria-pressed',String(i===fret));b.setAttribute('aria-label',pos(i));
+      b.title=pos(i)+' · '+o.hits+'/'+state.sound.length;
+      b.onclick=()=>{fret=i;render();$('positions').children[i].focus({preventScroll:true})};
+      return b;
+    });
+    $('positions').replaceChildren(...positions);
+    put('choice',pick.hits?tr('0 表示不夹。黄点标出最匹配的品位。','0 means no capo. The gold dot marks the best match.'):tr('没有匹配，可在下方更改熟悉的指法。','Edit your familiar shapes below for a match.'));
+    put('verdict',info());
+    put('tag',fret===pick.fret&&pick.hits?tr('推荐位置','Best match'):tr('当前选择','Selected'));
+    put('crux',chosen.shapes.slice(0,4).join('   ')+(chosen.shapes.length>4?'  …':''));
+    const extra=chosen.hits<state.sound.length?tr('，点线表示不在清单中。',' · Dotted shapes are outside your list.'):'';
+    put('match',tr('熟悉指法 ','Familiar shapes ')+chosen.hits+' / '+state.sound.length+extra);
+    put('total',tr('共 '+state.sound.length+' 个',state.sound.length+(state.sound.length===1?' chord':' chords')));
+    $('chords').replaceChildren(...state.sound.map((s,i)=>{
+      const f=chosen.shapes[i];
+      const b=el('button','pair'+(Math.max(s.length,f.length)>4?' long':'')+(chosen.match[i]?'':' unfamiliar'));
+      b.setAttribute('aria-label',tr('响音 '+s+'，按 '+f,'Sound '+s+', play '+f));
+      b.append(el('span','',s),el('i','','↓'),el('b','',f));b.onclick=()=>play(i);
+      return b;
+    }));
+  }
+  $('play').onclick=()=>playing?stop():play();
+  $('tempo').oninput=()=>{stop();put('bpm',$('tempo').value+' BPM')};
+  addEventListener('pagehide',stop);
+  for(const id of ['song','known','sharps'])$(id).oninput=render;
+  $('auto').onclick=()=>{if(state){fret=state.recommended.fret;render()}};
+  $('zero').onclick=()=>{shift=0;render()};
+  $('minus').onclick=()=>{if(shift>-6)shift--;render()};
+  $('plus').onclick=()=>{if(shift<6)shift++;render()};
+  $('restore').onclick=()=>{$('known').value=Capo.preset;render()};
+  function demo(){
+    $('song').value=Capo.practice;$('known').value=Capo.preset;
+    $('sharps').checked=false;shift=0;fret=0;render();
+  }
+  $('demo').onclick=demo;
+  function download(blob,name){
+    if(!blob){put('notice',tr('无法生成文件。','Download failed.'));return}
+    const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;
+    document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }
+  $('offline').onclick=()=>download(new Blob([blank],{type:'text/html;charset=utf-8'}),'capo-match.html');
+  $('txt').onclick=()=>{
+    if(!state)return;
+    const lines=[tr('夹几品','Capo Match')+' · '+info(),tr('实际响音','Sound')+'    '+state.sound.join('  '),tr('手上按法','Play')+'    '+shapes().join('  ')];
+    download(new Blob(['\uFEFF'+lines.join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}),'capo-'+fret+'.txt');
+  };
+  $('print').onclick=()=>{if(state){stop();window.print()}};
+  function poster(){
+    const a=el('canvas'),rows=Math.ceil(state.sound.length/4);
+    a.width=1080;a.height=345+rows*238;
+    const c=a.getContext('2d');
+    const white='#f9f8ff',gold='#ffc368',dark='#291e4b',light='#d8d1ff';
+    const box=(x,y,w,h,r,fill)=>{c.fillStyle=fill;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()};
+    const label=(s,x,y,max,size,color,align='left')=>{
+      c.font='700 '+size+'px "Segoe UI","Microsoft YaHei",sans-serif';
+      const w=c.measureText(s).width;
+      if(w>max)c.font='700 '+Math.floor(size*max/w)+'px "Segoe UI","Microsoft YaHei",sans-serif';
+      c.fillStyle=color;c.textAlign=align;c.textBaseline='middle';c.fillText(s,x,y,max);
+    };
+    box(0,0,a.width,a.height,0,dark);
+    label(tr('夹几品','CAPO MATCH'),54,67,500,40,gold);
+    label('SHIYE LAB',1026,67,380,30,light,'right');
+    label(info(),54,173,970,70,white);
+    const chosen=shapes();
+    state.sound.forEach((s,i)=>{
+      const x=52+(i%4)*248,y=250+Math.floor(i/4)*238;
+      box(x,y,232,218,23,'#443669');
+      label(s,x+116,y+52,209,46,light,'center');
+      label('↓',x+116,y+105,160,40,white,'center');
+      label(chosen[i],x+116,y+163,209,59,gold,'center');
+    });
+    label(tr('上排为实际响音，下排为手上按法','Top · sound      Bottom · play'),54,a.height-50,960,34,white);
+    return a;
+  }
+  $('png').onclick=()=>{
+    if(!state)return;
+    const name='capo-'+fret+'.png';
+    try{poster().toBlob(b=>download(b,name),'image/png')}catch{put('notice',tr('图片生成失败，可下载 TXT。','Image unavailable. Try TXT.'))}
+  };
+  localize();demo();
+})();
+</script>
+</body></html>

@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[夹几品](https://nnnaughtydog.github.io/shiye-lab/capo/)**　输入原调和弦，按熟悉的指法推荐变调夹位置。对照实际响音和手上按法，试听或下载练习卡。
+
 - **[省料尺](https://nnnaughtydog.github.io/shiye-lab/strips/)**　填零件长度、数量、锯缝和已有余料，估算新料根数。照着分段图逐件勾选，留下可供下次使用的余料单。
 
 - **[轮场表](https://nnnaughtydog.github.io/shiye-lab/courts/)**　双打球局按人数分配上场和轮休，尽量换搭档。点昵称查个人赛程，下载当轮对阵图发给球友。
@@ -21,6 +23,12 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 换一套熟悉的和弦，变调夹夹几品？
+
+打开[夹几品](https://nnnaughtydog.github.io/shiye-lab/capo/)，用原创练习 `Bb F Gm Eb` 试试。保持原调，点 3 品，手上按 `G D Em C`，上排响音不变。想唱高两个半音，整首移调按两次加号，改夹 5 品，手上还是这四个指法，实际响音变成 `C G Am F`。
+
+按实际响音输入无夹和弦，空格或竖线分隔，最多 64 个。展开「我会的指法与升降号」修改熟悉的指法。匹配次数相同时优先推荐低品位。点卡片可单听，试听使用合成音，每个和弦两拍。可保存 PNG、TXT 或打印练习卡。适用于标准调弦与全夹变调夹。刷新后清空，也能[下载单个 HTML](https://nnnaughtydog.github.io/shiye-lab/capo/index.html) 离线使用。
 
 ## 有两段余料，还要买几根新料？
 
@@ -81,6 +89,8 @@
 欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实名单、班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Capo Match](https://nnnaughtydog.github.io/shiye-lab/capo/#en) compares the chords you hear with guitar shapes you can play. Enter up to 64 sounding chords, list your familiar shapes, then try different capo positions. Play G, D, Em and C with a capo at fret 3 to sound Bb, F, Gm and Eb. For a song two semitones higher, keep the shapes and move to fret 5. Preview with synthesized tones or download a practice card.
 
 [Cut Planner](https://nnnaughtydog.github.io/shiye-lab/strips/#en) estimates how many new lengths to buy for a linear cut list. Include existing offcuts and the width lost to each cut. Use one unit and cross section throughout. Inch fractions such as `18 1/2 x 2 Rail` work too. Compare the layout with the length lower bound. Check off individual parts, print the plan or reuse the offcut list on your next job.
 
