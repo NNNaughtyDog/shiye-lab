@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="摄影师按客户回传的 JPG 文件名或片号，在本机找出 RAW 或照片。核对多机重号，打包已选原片或保存核对单。Find RAW originals from client file numbers or JPEG names.">
+<title>按号找片 · 摄影选片单匹配 RAW 原片 | 拾页工坊</title>
+<link rel="canonical" href="https://nnnaughtydog.github.io/shiye-lab/selects/">
+<style>:root{--paper:#f4f4ef;--ink:#172f30;--dim:#596b68;--rust:#ac4624;--edge:#dce1dc;--green:#155c4c;--orange:#f08150;font-family:Inter,"Segoe UI","PingFang SC","Microsoft YaHei",Arial,sans-serif;color:var(--ink);background:var(--paper);font-size:16px;line-height:1.55}
+*{box-sizing:border-box}
+body,h1,h2,p{margin:0}
+[hidden],.sprites{display:none!important}
+button,a,select,input,summary{touch-action:manipulation}button,a,summary,select,.toggle,input[type=checkbox]{cursor:pointer}
+button,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #cdd7d2;border-radius:9px;line-height:1.4}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:8px 14px;font-size:14px;font-weight:600;transition:background .16s,border-color .16s}
+button:hover:not(:disabled),button:focus-visible,select:hover{background:#f0f6f2;border-color:#6b9085}
+:focus-visible{outline:3px solid #dd743e;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+button.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+button.dark:hover:not(:disabled),button.dark:focus-visible{background:#295a53}
+button.plain{padding:5px 2px;border:none;background:none;color:#45655d;font-size:13px}
+button.plain:hover:not(:disabled){background:none;color:#a13e1a;text-decoration:underline}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+a{text-decoration:none;color:inherit}a:hover{text-decoration:underline}
+.wrap{width:min(1120px,92%);margin:auto}
+.line,.actions,.brand,h2,.options,.title,.toggle,footer>span,#tabs,#pagination,.row,.choose,.choices,.preview,.info,.exportrow{display:flex;align-items:center}
+.line{justify-content:space-between;gap:12px}.brand{gap:10px;font-size:19px}.brand:hover{text-decoration:none}
+header .wrap{height:73px;border-bottom:1px solid #d6dcd6}.actions{gap:24px}
+#lang{background:transparent;border-radius:20px;font-size:13px;min-height:34px;padding:5px 15px}
+#offline{font-size:14px}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:36px 4px 33px}
+.eyebrow{color:var(--rust);font-size:11px;font-weight:750;letter-spacing:.19em;display:flex;align-items:center;gap:9px}.rec{width:9px;height:9px;background:#e46837;border-radius:50%}
+h1{font-size:clamp(38px,4vw,52px);letter-spacing:-.045em;line-height:1.16;margin:8px 0 10px}p,#hint,#sourceStatus,#summary,#note,.faint,.extra,footer,details{color:var(--dim)}
+.hero p{font-size:16px}.copy{min-width:0}
+.film{position:relative;transform:rotate(-4deg);border-radius:3px;background:#223434;padding:15px 8px;width:34%;margin:0 1.8% 0 0;box-shadow:2px 7px 9px #17342d1f;flex:none}
+.film:before,.film:after{content:"";position:absolute;left:9px;right:9px;height:5px;top:5px;background:repeating-linear-gradient(90deg,var(--paper) 0px 7px,transparent 7px 15px)}
+.film:after{top:auto;bottom:5px}
+#frames{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}canvas{display:block;width:100%;aspect-ratio:1.5}
+.layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:22px;align-items:start}
+aside{display:grid;gap:16px;min-width:0}
+.panel,dialog{border:1px solid var(--edge);background:#fff;border-radius:18px;box-shadow:0 3px 5px #17393204;min-width:0}
+.panel{padding:18px 21px 21px}
+h2{font-size:18px;line-height:1.36;gap:10px;letter-spacing:-.025em}
+h2 i{display:grid;place-items:center;width:24px;height:24px;color:var(--rust);font:700 14px 'Segoe UI',sans-serif;background:#ffebdf;border-radius:7px}
+#drop{background:#f7f9f6;border:1.5px dashed #acbeba;padding:17px 14px 14px;margin:11px 0 14px;border-radius:12px}
+#drop.over{background:#e3f6e4;border-color:var(--green)}
+.options{gap:8px}.options button{flex:1;padding:9px 5px;white-space:nowrap;min-height:43px}
+#hint{text-align:center;font-size:12px;margin-top:9px}.sub{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+select{width:100%;padding:9px 10px;font-size:14px}
+#sourceStatus{margin-top:9px;font-size:13px}
+#sourceStatus:empty{margin:0}
+textarea{padding:12px 14px;resize:vertical;width:100%;min-height:98px;height:107px;background:#fcfcfa;margin:11px 0 8px;display:block;line-height:1.7;font:16px/1.65 Consolas,"Microsoft YaHei",monospace}
+#how,.toggle{font-size:13px}.toggle{gap:8px;margin-top:9px;min-height:26px}.toggle input{margin:0;accent-color:var(--green);width:17px;height:17px;flex:none}
+[role=alert]{font-size:14px;color:#a3381b;padding:9px 0 0}
+details{font-size:14px;padding:0 6px}summary{font-weight:600;width:fit-content}
+#help p{font-size:13px;margin:10px 0;overflow-wrap:anywhere}
+#result{padding:24px 27px 21px;overflow-wrap:anywhere}
+.title{gap:12px;flex-wrap:wrap}.title h2{font-size:22px}.demo{padding:3px 9px;border-radius:5px;background:#f6eee1;color:#8d531b;font-size:12px;font-weight:650}
+#export{min-height:43px;padding-inline:18px}
+#summary{font-size:14px;margin:5px 0 16px}#summary strong{color:var(--green)}
+#tabs{gap:8px;flex-wrap:wrap;margin-bottom:17px}
+#tabs button{border:1px solid transparent;border-radius:8px;padding:7px 11px;min-height:36px;background:#f3f5f3;font-size:13px;font-weight:500}
+#tabs b{font-size:13px;font-variant-numeric:tabular-nums}
+#tabs button[aria-pressed=true]{background:#22483f;color:#fff}
+#tabs button:hover{border-color:#598071}
+.row{gap:13px;min-height:79px;border-top:1px solid #e5e9e6;padding:11px 0}
+.num{font:13px Consolas,monospace;color:#788681;width:26px;text-align:center;flex:none}
+.preview{flex:none;width:75px;height:53px;padding:0;background:#eef1ec;border:0;border-radius:6px;overflow:hidden;justify-content:center;color:#67817a;font-size:12px;font-weight:600}
+.preview img{width:100%;height:100%;object-fit:cover}
+.preview .ico{width:23px;height:23px}
+.preview.many{position:relative;background:#f8e9d8;color:#9a5820}
+.preview.miss{background:#f5ede9;color:#aa614e}
+.info{flex:1;align-items:flex-start;gap:3px;min-width:0;flex-direction:column;line-height:1.42}
+.info strong{font-size:15px;overflow-wrap:anywhere;max-width:100%;font-weight:640}
+.extra{font-size:13px;overflow-wrap:anywhere;max-width:100%}
+.pill{flex:none;display:flex;color:var(--green);align-items:center;gap:5px;font-size:13px;font-weight:600}
+.pill:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}.pill.many{color:#a05a0f}.pill.miss{color:#b34029}.pill.dup,.pill.skip{color:#69716e}
+.act{width:90px;flex:none;justify-content:flex-end;display:flex}
+.row button:not(.preview){min-height:36px;padding:6px 12px;font-size:13px}
+.act button.warn{background:#fff0dd;color:#874314;border-color:#f3c99f}
+.act button.warn:hover{background:#ffe3be}
+.empty{text-align:center;color:var(--dim);padding:65px 15px;background:#f7f8f6;border-radius:10px;font-size:15px}
+#pagination{gap:13px;justify-content:center;padding:12px 0;font-size:14px}
+#pagination:empty{display:none}
+#note{border-top:1px solid var(--edge);padding-top:16px;font-size:13px;line-height:1.7}
+footer.wrap{padding:23px 0 28px;margin-top:25px;border-top:1px solid #d6dcd6;font-size:13px}
+footer>span{gap:8px}footer a{flex:none}
+body:has(dialog[open]){overflow:hidden}
+dialog{color:inherit;padding:22px 24px;width:min(520px,94%);max-width:94%;max-height:88dvh;box-shadow:0 20px 64px #0a201c22;overflow-wrap:anywhere}
+dialog::backdrop{background:#102c2d78}
+dialog h2{font-size:20px}
+.square{padding:8px;min-width:40px}
+dialog p{font-size:14px;margin:13px 0}dialog .large{display:block;max-height:58vh;max-width:100%;margin:14px auto;border-radius:6px}
+.choose{padding:11px 0;gap:13px;border-top:1px solid var(--edge)}
+.choose .preview{width:87px;height:64px}
+.choose .zoom{cursor:zoom-in}.choose .zoom[aria-expanded=true]{cursor:zoom-out;outline:2px solid var(--green);outline-offset:2px}
+.inspect .large{max-height:38vh;margin:0 auto 12px}
+dialog>.line{position:sticky;top:0;background:white;padding-block:4px;box-shadow:0 -24px 0 white;z-index:1}
+.choose button,.exportrow button{flex:none}.choose b{font-size:14px}
+.choices{margin-top:16px;gap:9px;flex-wrap:wrap}
+.exportrow{border-top:1px solid var(--edge);padding:13px 0;gap:14px;justify-content:space-between}
+.exportrow p{font-size:13px;margin:2px 0 0}.exportrow b{font-size:15px}
+#msg{margin-top:10px;color:var(--green);font-size:14px;min-height:24px}
+.mini{padding:6px 9px;font-size:13px}
+#batches{max-height:30vh;overflow:auto}.saved{color:var(--green)}
+@media(max-width:1000px){
+ .layout{grid-template-columns:292px minmax(0,1fr);gap:15px}
+ .panel,#result{padding:17px}.row{gap:10px}.num{display:none}
+ .act{width:74px}.preview{width:62px;height:46px}.wrap{width:94%}
+ .row button:not(.preview){padding-inline:9px}#tabs{gap:5px}#tabs button{padding:6px 8px}
+ #drop{padding:13px 9px}.hero{padding:25px 2px}
+}
+@media(max-width:800px){
+ .layout{grid-template-columns:1fr}aside{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}details{grid-column:1/-1}
+ .wrap{width:min(94%,670px)}.film{width:32%;padding:10px 5px}.film:before,.film:after{height:3px;top:3px}.film:after{top:auto;bottom:3px}
+ .hero p{font-size:14px}.hero{gap:10px}.actions{gap:14px}.title{gap:7px}.title h2{font-size:19px}#export{padding:7px 12px}
+ .head{gap:5px}.line{gap:9px}select{font-size:16px}#tabs button{min-height:38px}
+}
+@media(max-width:610px){
+ .wrap{width:92%}header .wrap{height:62px}.brand{font-size:16px;gap:7px}.brand svg{width:26px;height:26px}
+ .actions{gap:10px}#offline{font-size:13px}#lang{padding:5px 10px}.hero{position:relative;padding:22px 0 18px}
+ .film{position:absolute;right:1%;top:26px;margin:0;width:36%}#frames{gap:4px}h1{font-size:34px;margin:5px 0 10px}
+ [lang=en] h1{font-size:clamp(23px,6.9vw,33px)}.eyebrow{font-size:10px}
+ .hero p{font-size:13px}
+ aside{grid-template-columns:1fr}.panel,#result{padding:12px 15px 15px;border-radius:15px}
+ #drop{margin:5px 0 10px;padding:10px}#hint{margin-top:6px}
+ .sub{display:none}#sourceStatus{font-size:12px;margin-top:6px}
+ h2{font-size:17px}.toggle{min-height:34px;margin-top:4px}
+ textarea{height:82px;min-height:72px;margin:5px 0 6px;font-size:16px}
+ #summary{font-size:13px;margin:9px 0 11px}
+ #tabs{gap:6px;margin-bottom:10px}#tabs button{padding:6px 9px;font-size:12px;gap:5px}
+ .row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:3px 10px;min-height:84px}
+ .preview{width:64px;height:53px;grid-row:1/3}.info{grid-column:2;grid-row:1/3}
+ .info strong{font-size:14px}.extra{font-size:12px}
+ .pill,.act{justify-self:end;font-size:12px;width:auto;grid-column:3}.pill{grid-row:1}.act{grid-row:2}
+ .act:empty{display:none}.row:not(:has(.act button)) .pill{grid-row:1/3}
+ .row button:not(.preview){min-height:38px;padding:7px 9px}
+ .choose{gap:8px}.choose .preview{width:62px;height:56px}.choose button:not(.preview){padding:7px 10px}
+ footer.wrap{font-size:12px;align-items:flex-start}dialog{padding:14px 15px}
+ .exportrow{gap:6px}.exportrow button{max-width:46%;padding:7px 10px}
+}
+@media(max-width:370px){#offline .ico{display:none}.demo{padding:3px 5px}.title h2{font-size:16px}#export{padding:7px 9px}.row{grid-template-columns:49px minmax(0,1fr) auto}.preview{width:49px;height:49px}.hero p{max-width:28em}.actions{gap:6px}}
+</style></head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol id="folder" viewBox="0 0 24 24"><path d="M2 19V5a1 1 0 0 1 1-1h6l3 3h8a1 1 0 0 1 1 1v3M2 19l3-8h17l-3 9H2z"/></symbol>
+ <symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 4-5 5 5"/></symbol>
+ <symbol id="check" viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></symbol>
+ <symbol id="closeIcon" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 3.5 5v6c0 6 5 9 8.5 11 3.5-2 8.5-5 8.5-11V5zM8 12l3 3 5-6"/></symbol>
+ <symbol id="refresh" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 1 6"/></symbol>
+</svg>
+<header><div class="wrap line">
+ <a class="brand" href="https://nnnaughtydog.github.io/shiye-lab/">
+  <svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#192f30"/><path d="M8 7h11l5 5v12H8z" fill="#fffdf5" transform="rotate(10 16 16)"/><path d="M6 13h8l2.5 2.5H27L24 26H5z" fill="#fd8550"/></svg>
+  <b data-en="Shiye Lab">拾页工坊</b></a>
+ <div class="actions"><button id="offline" class="plain"><svg class="ico"><use href="#down"/></svg><span data-en="Save offline">下载离线版</span></button>
+ <button id="lang" data-en="中文">English</button></div></div></header>
+<main class="wrap">
+ <div class="hero">
+  <div class="copy"><div class="eyebrow"><span class="rec"></span><span data-en="PHOTO WORKFLOW">PROOF PICKER</span></div>
+  <h1 data-en="Proof Picker">按号找片</h1>
+  <p data-en="Find originals from a client’s list. Check collisions, then save the picks.">照着客户的选片单找原片。重号先核对，选好再打包。</p></div>
+  <div class="film" aria-hidden="true"><div id="frames"></div></div>
+ </div>
+ <div class="layout">
+  <aside>
+   <section id="source" class="panel">
+    <div class="line"><h2><i>1</i><span data-en="Add originals">选择原片</span></h2><button id="sample" class="plain"><svg class="ico"><use href="#refresh"/></svg><span data-en="Demo">试用示例</span></button></div>
+    <div id="drop">
+     <div class="options"><button id="dir"><svg class="ico"><use href="#folder"/></svg><span data-en="Folder">选文件夹</span></button><button id="file"><svg class="ico"><use href="#photo"/></svg><span data-en="Files">选文件</span></button></div>
+     <div id="hint" data-en="Or drop image files here · up to 12,000 files">或拖入照片文件 · 最多 12,000 个文件</div>
+    </div>
+    <input id="dirInput" type="file" webkitdirectory multiple hidden><input id="fileInput" type="file" multiple hidden>
+    <label for="kind" class="sub" data-en="Search within">查找范围</label>
+    <select id="kind"><option value="all" data-en="All supported photos">所有支持的照片</option><option value="raw" data-en="RAW only">只找 RAW</option><option value="photo" data-en="JPG, HEIC and other non-RAW files">JPG、HEIC 等非 RAW 照片</option></select>
+    <div id="sourceStatus" aria-live="polite"></div>
+    <div id="fileErr" role="alert" hidden></div>
+   </section>
+   <section class="panel">
+    <div class="line"><h2><i>2</i><label for="input" data-en="Paste picks">粘贴选片单</label></h2><button id="clear" class="plain" data-en="Clear">清空</button></div>
+    <textarea id="input" spellcheck="false" autocorrect="off" autocomplete="off" aria-describedby="how"></textarea>
+    <p id="how"></p>
+    <label class="toggle"><input type="checkbox" id="lines"><span data-en="One name per line, keep spaces">文件名有空格，每行一个</span></label>
+    <div id="parseErr" role="alert" hidden></div>
+   </section>
+   <details id="rules"><summary data-en="Matching rules and limits">匹配规则与限制</summary><div id="help"></div></details>
+  </aside>
+  <section id="result" class="panel">
+   <div class="head line"><div class="title"><h2 data-en="Review picks">核对选片</h2><span class="demo" id="demo" data-en="Demo">虚构示例</span></div>
+    <button id="export" class="dark"><svg class="ico"><use href="#down"/></svg><span data-en="Export">导出选片</span></button></div>
+   <div id="summary" aria-live="polite"></div>
+   <div id="tabs"></div>
+   <div id="rows"></div><div id="pagination"></div>
+   <div id="note"></div>
+  </section>
+ </div>
+</main>
+<footer class="wrap line">
+ <span><svg class="ico"><use href="#shield"/></svg><span data-en="On this device only. No upload or change to originals. Reload to clear.">本机处理，不上传、不改原片。刷新即清空。</span></span>
+ <a href="https://github.com/NNNaughtyDog/shiye-lab/issues" target="_blank" rel="noopener noreferrer" data-en="Feedback ↗">问题反馈 ↗</a>
+</footer>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="line"><h2 id="dialogTitle"></h2><button class="square" id="close"><svg class="ico"><use href="#closeIcon"/></svg></button></div>
+ <div id="content"></div>
+</dialog>
+<script>'use strict';
+const Picks=(()=>{
+ const RAW='cr2 cr3 crw nef nrw raf raw orf rw2 pef srw dng arw sr2 srf rwl 3fr fff iiq mos mrw x3f erf mef'.split(' ');
+ const PIC='jpg jpeg png webp heic heif avif tif tiff'.split(' ');
+ const limits={files:12000,items:2000,input:120000,batch:200*1024*1024,entries:500};
+ const key=s=>s.normalize('NFC').toLowerCase();
+ const digits=s=>s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
+ const num=s=>s.replace(/^0+(?=\d)/,'');
+ function parts(s){
+   const dot=s.lastIndexOf('.'),ext=dot>0?s.slice(dot+1).toLowerCase():'';
+   const kind=RAW.includes(ext)?'raw':PIC.includes(ext)?'photo':null;
+   const base=kind?s.slice(0,dot):s;
+   return {ext,kind,base,stem:key(base)};
+ }
+ function catalog(files){
+   if(files.length>limits.files)throw Error('files');
+   const usable=[];let ignored=0;
+   for(const file of files){
+     const name=file.name,path=file.webkitRelativePath||file.rel||name;
+     const p=parts(name);
+     if(!p.kind||!p.base.trim()||file.size===0||path.split('/').some(x=>x.startsWith('.'))){ignored++;continue}
+     const number=digits(p.base).match(/\d+$/);
+     usable.push({...p,id:usable.length,name,path,file,size:file.size,num:number?num(number[0]):null});
+   }
+   return {files:usable,ignored};
+ }
+ const put=(m,k,item)=>{if(!m.has(k))m.set(k,[]);m.get(k).push(item)};
+ function index(source,kind){
+   const stems=new Map(),nums=new Map();let count=0;
+   for(const f of source.files){
+     if(kind!=='all'&&f.kind!==kind)continue;
+     put(stems,f.stem,f);if(f.num!==null)put(nums,f.num,f);count++;
+   }
+   return {stems,nums,count};
+ }
+ function parse(value,lines=false){
+   if(value.length>limits.input)throw Error('length');
+   const result=[];
+   for(let v of value.split(lines?/[\r\n]+/:/[\s,;，；、]+/)){
+     v=v.trim();if(!v)continue;
+     if(/^".*"$/.test(v))v=v.slice(1,-1);
+     if(!v||v.length>300||/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(v))throw Error('token');
+     const stem=parts(v).stem,n=digits(stem);
+     result.push({text:v,key:/^\d+$/.test(n)?'n'+num(n):'s'+stem});
+     if(result.length>limits.items)throw Error('items');
+   }
+   return result;
+ }
+ function match(idx,tokens,choices=new Map()){
+   const rows=[],byFile=new Map(),byKey=new Map(),picked=[];
+   const stats={yes:0,miss:0,many:0,dup:0,skip:0};
+   tokens.forEach(({text,key:k},i)=>{
+     const set=(k[0]==='n'?idx.nums:idx.stems).get(k.slice(1))||[];
+     let state='miss',item=null,first=byKey.get(k);
+     if(first){state='dup';item=first.item}
+     else if(set.length){
+       const choice=choices.get(k);
+       item=set.length===1?set[0]:choice==null?null:set.find(x=>x.id===choice)||null;
+       if(choice===-1)state='skip';
+       else if(!item)state='many';
+       else if(byFile.has(item.id)){first=byFile.get(item.id);state='dup'}
+       else state='yes';
+     }
+     const row={text,key:k,n:i+1,item,state,set,ref:first?.n||0};
+     if(!byKey.has(k))byKey.set(k,row);
+     if(state==='yes'){byFile.set(item.id,row);picked.push(item)}
+     stats[state]++;rows.push(row);
+   });
+   return {rows,picked,stats};
+ }
+ function safeName(name){
+   const clean=name.normalize('NFC').replace(/[\x00-\x1f\x7f<>:"/\\|?*\u202a-\u202e\u2066-\u2069]/g,'_').replace(/^[. ]+|[. ]+$/g,'_');
+   return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])\s*(\.|$)/i.test(clean)?'_'+clean:clean;
+ }
+ function batches(files,numbered=false){
+   const names=new Set(),groups=[];
+   let last=null;
+   for(let i=0;i<files.length;i++){
+     const f=files[i];if(f.size>limits.batch)throw Error('huge');
+     const prefix=String(i+1).padStart(4,'0')+'_';
+     let name=(numbered?prefix:'')+safeName(f.name);
+     if(names.has(key(name)))name=prefix+name;
+     while(names.has(key(name)))name='_'+name;
+     if(new TextEncoder().encode(name).length>250)throw Error('longname');
+     names.add(key(name));
+     if(!last||last.size+f.size>limits.batch||last.entries.length>=limits.entries){
+       last={size:0,entries:[]};groups.push(last)
+     }
+     last.entries.push({name,file:f.file,source:f.name});last.size+=f.size;
+   }
+   return groups;
+ }
+ return {RAW,PIC,limits,catalog,index,parse,match,batches,safeName};
+})();
+if(typeof module!=='undefined')module.exports=Picks;
+
+'use strict';
+// ZIP STORE, UTF-8 names. Limit each batch before reading any bytes.
+async function makeArchive(group,onProgress=()=>{},signal){
+ const table=new Uint32Array(256);
+ for(let i=0;i<256;i++){
+   let c=i;
+   for(let k=0;k<8;k++)c=c&1?(0xedb88320^(c>>>1)):(c>>>1);
+   table[i]=c;
+ }
+ let bytes=0,offset=0,dirSize=0;
+ const parts=[],index=[],encoder=new TextEncoder();
+ const stop=()=>{if(signal?.aborted)throw Error('cancel')};
+ const word=(d,p,n)=>d.setUint16(p,n,true),long=(d,p,n)=>d.setUint32(p,n,true);
+ for(const {file,name} of group.entries){
+   stop();let crc=0xffffffff;
+   const data=[],label=encoder.encode(name);
+   for(let i=0;i<file.size;i+=1048576){
+     const v=new Uint8Array(await file.slice(i,i+1048576).arrayBuffer());stop();
+     if(v.length!==Math.min(1048576,file.size-i))throw Error('read');
+     for(let j=0;j<v.length;j++)crc=table[(crc^v[j])&255]^(crc>>>8);
+     bytes+=v.length;onProgress(bytes,group.size);
+     data.push(new Blob([v]));
+   }
+   const head=new Uint8Array(30),h=new DataView(head.buffer);
+   long(h,0,0x04034b50);word(h,4,20);word(h,6,0x800);word(h,12,33);
+   long(h,14,(crc^0xffffffff)>>>0);long(h,18,file.size);long(h,22,file.size);word(h,26,label.length);
+   const dir=new Uint8Array(46),d=new DataView(dir.buffer);
+   long(d,0,0x02014b50);word(d,4,20);dir.set(head.subarray(4),6);long(d,42,offset);
+   index.push(dir,label);parts.push(head,label,...data);
+   dirSize+=dir.length+label.length;offset+=head.length+label.length+file.size;
+ }
+ const tail=new Uint8Array(22),t=new DataView(tail.buffer);
+ long(t,0,0x06054b50);word(t,8,group.entries.length);word(t,10,group.entries.length);
+ long(t,12,dirSize);long(t,16,offset);stop();
+ return new Blob([...parts,...index,tail],{type:'application/zip'});
+}
+if(typeof module!=='undefined')module.exports=makeArchive;
+
+'use strict';
+// Original fictional contact sheet. Each frame is a real, exportable JPEG.
+function art(n){
+ const board=document.createElement('canvas');board.width=840;board.height=560;
+ const c=board.getContext('2d');c.scale(2,2);
+ const rect=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+ const circle=(x,y,r,f)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=f;c.fill()};
+ const poly=(points,color)=>{c.beginPath();points.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fillStyle=color;c.fill()};
+ const fade=(a,b,y=0,z=280)=>{const f=c.createLinearGradient(0,y,0,z);f.addColorStop(0,a);f.addColorStop(1,b);return f};
+ let k=n*139+3;
+ const rand=()=>{k=k*16807%2147483647;return k/2147483647};
+ if(n===0||n===3){
+  rect(0,0,420,280,fade(n?'#92565b':'#ec9c66','#ffe0a1',0,162));
+  circle(n?115:277,94,48,'#fff3c6');
+  const ocean=n?'#326377':'#1f797d';
+  poly([[0,150],[72,125],[130,144],[215,135],[245,150],[360,110],[420,132],[420,172],[0,170]],'#9c776d');
+  rect(0,158,420,122,fade(n?'#7499a3':'#63b3ab',ocean,158,272));
+  for(let i=0;i<120;i++){const wide=rand()*25,y=160+rand()*120,x=rand()*420;rect(x,y,wide,rand()*2,Math.abs(x-(n?115:277))<28?'#ffda95':'#f6feef55')}
+  poly([[0,140],[26,135],[72,153],[94,161],[153,171],[0,175]],'#264649');
+  c.save();c.translate(n?277:158,n?193:222);c.scale(n?0.8:1,n?0.8:1);
+  poly([[-40,-5],[38,-5],[27,3],[-29,3]],'#16333d');rect(0,-101,2,99,'#263839');
+  poly([[-3,-97],[-3,-9],[-38,-9]],'#fbf2da');poly([[5,-84],[5,-10],[32,-10]],'#f3ce90');
+  poly([[1,-101],[19,-98],[1,-94]],'#cb4331');c.restore();
+  poly([[0,244],[34,240],[96,266],[213,289],[0,288]],'#153f46');
+ }else if(n===1||n===4){
+  rect(0,0,420,280,fade(n===1?'#86b8b9':'#e29675','#fff3cf',0,178));
+  circle(111,73,36,n===1?'#ffe0a0':'#ffeda6');
+  const hills=[[33,120,92,132,124,94,152,110,172,90,75,114],[110,149,134,161,98,159,134,90,146,113,141,130],[163,145,125,92,105,137,173,188,166,150,119,116]];
+  hills.forEach((h,i)=>poly([[0,250],...h.map((y,j)=>[j*40,y]),[440,250]],(n===1?['#719797','#487375','#215459']:['#ba7260','#875356','#4b4352'])[i]));
+  rect(0,184,420,100,fade('#b3d4c9','#367678',184,270));
+  for(let i=0;i<85;i++)rect(rand()*420,185+rand()*92,rand()*32,1,'#fff4db55');
+  for(let i=0;i<120;i++){const x=rand()*420,y=185+120*Math.sin(Math.PI*x/420),h=rand()*90+32;for(let j=0;j<3;j++)poly([[x-11,y+j*h/6],[x,y-h*.61+j*h/6],[x+11,y+j*h/6]],i%3?'#10363b':'#174b47')}
+ }else{
+  rect(0,0,420,280,fade(n===5?'#d48c70':'#478da6','#f6e9bf'));
+  circle(343,50,32,'#ffe3a3');
+  rect(0,149,420,133,'#387c89');
+  for(let j=0;j<7;j++){
+   const x=70*j-38,h=26+rand()*65;rect(x,193-h,75,101,'#f5e6c7');rect(x+7,210-h,17,22,'#1c5060')
+  }
+  rect(33,89,166,191,n===2?'#ef7856':'#d29255');
+  poly([[33,89],[155,33],[282,89]],'#fff0cf');rect(155,88,125,192,'#ffefca');
+  rect(175,115,84,165,'#2b6b78');circle(217,121,42,'#2b6b78');
+  rect(76,117,47,163,'#8e4842');circle(99,119,23.5,'#8e4842');
+  for(let j=0;j<9;j++){rect(157-j*9,191+j*11,135+18*j,11,'#f3d2aa');rect(157-j*9,188+j*11,135+18*j,4,'#fff1d1')}
+  for(let i=0;i<12;i++){const x=rand()*78+331,y=rand()*158+95;circle(x,y,rand()*25+6,i%2?'#174948':'#34766b')}
+  rect(341,218,59,62,'#c55c34');rect(337,216,68,14,'#e87751');
+ }
+ const pixels=c.getImageData(0,0,840,560),p=pixels.data;
+ for(let i=0;i<p.length;i+=4){const r=(rand()-.5)*20;p[i]+=r;p[i+1]+=r;p[i+2]+=r}
+ c.putImageData(pixels,0,0);return board;
+}
+function makeDemo(){
+ const labels=['IMG_0042','DSC_0107','IMG_0107','IMG_0088','DSC_0196','IMG_0142'];
+ return labels.map((label,i)=>{
+   const board=art(i);
+   if(i<3) document.getElementById('frames').append(board);
+   const binary=atob(board.toDataURL('image/jpeg',.88).split(',')[1]);
+   return new File([Uint8Array.from(binary,s=>s.charCodeAt(0))],label+'.JPG',{type:'image/jpeg'});
+ });
+}
+
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id),el=(tag,cls='',title='')=>{const x=document.createElement(tag);x.className=cls;x.textContent=title;return x};
+const btn=(title,click,cls='')=>{const b=el('button',cls,title);b.onclick=click;return b};
+const keep='<!doctype html>\n'+document.documentElement.outerHTML,zh=new Map();
+document.querySelectorAll('[data-en]').forEach(n=>zh.set(n,n.textContent));
+const dialog=$('dialog'),content=$('content'),files=makeDemo();
+let en=location.hash==='#en',isDemo=true,source=Picks.catalog(files),idx,model,page=0,filter='all',error='',busy=null,issues='';
+const choices=new Map(),urls=new Map(),per=30;
+const t=(a,b)=>en?b:a,fmt=n=>n.toLocaleString('en-US');
+function size(b){
+ if(b<1024)return b+' B';
+ if(b<1048576)return (b/1024).toFixed(1)+' KiB';
+ if(b<1073741824)return (b/1048576).toFixed(1)+' MiB';
+ return (b/1073741824).toFixed(2)+' GiB';
+}
+function txt(id,s){$(id).textContent=s;$(id).hidden=!s}
+const demoInput='42, 107, IMG_0088.JPG,\n196, 305, 0042';
+function lexicon(){
+ document.documentElement.lang=t('zh-CN','en');
+ document.title=t('按号找片 · 摄影选片单匹配 RAW 原片 | 拾页工坊','Proof Picker · Match client picks to original photos | Shiye Lab');
+ for(const [node,label] of zh)node.textContent=en?node.dataset.en:label;
+ $('close').setAttribute('aria-label',t('关闭','Close'));
+ $('input').placeholder=t('例：42, 107, IMG_0088.JPG','e.g. 42, 107, IMG_0088.JPG');
+ $('how').textContent=$('lines').checked?t('按换行拆分，保留行内空格和逗号。','Only line breaks separate names. Spaces and commas are kept.'):t('填文件名或末尾编号。用逗号、空格或换行隔开。','Use filenames or trailing numbers. Separate with commas, spaces or line breaks.');
+ $('help').replaceChildren();
+ const tips=[
+  t('只填数字时，42 与 0042 相同，能匹配 IMG_0042，不能匹配 IMG_0142。只看末尾连续数字，不按照片顺序编号。','42 matches IMG_0042 but not IMG_0142. Numbers refer to the last uninterrupted digits of a filename, not the order of the photos.'),
+  t('文件名按完整主名匹配，忽略大小写和支持的扩展名。IMG_0042.jpg 可以找到 IMG_0042.CR3。不要带路径。','Names match the entire stem, ignoring case and supported extensions. IMG_0042.jpg matches IMG_0042.CR3. Omit folder paths.'),
+  t('同名 JPG 和 RAW 也算重号。可先选「只找 RAW」，或从候选里手动选一张。切换查找范围或重新选文件会清除手动决定。','A JPG and a RAW with the same stem both match. Choose RAW only or pick one manually. Changing the source or filter resets manual choices.'),
+  t('每次重选会替换当前文件。选文件夹会包含子目录。最多 12,000 个文件，忽略隐藏路径、空文件和未支持的扩展名。预览只尝试 JPG、PNG、WebP、AVIF。','A new selection replaces the previous files. Folder selection includes subfolders. Up to 12,000 files. Dot paths, empty files and unsupported extensions are ignored. Preview is available for browser-readable JPG, PNG, WebP and AVIF.'),
+  t('最多 2,000 项，每项最多 300 个字符。ZIP 按选片顺序分包，每包原片最多 200 MiB、500 张。只按名称查找，不分析照片内容。','Up to 2,000 picks, 300 characters each. ZIP batches follow pick order, with up to 200 MiB and 500 files per batch. Matching is by name only.'),
+  'RAW · '+Picks.RAW.join(', ').toUpperCase(), t('照片 · ','Images · ')+Picks.PIC.join(', ').toUpperCase()
+ ];
+ tips.forEach(s=>$('help').append(el('p','',s)));
+}
+function statusName(code){return ({all:t('全部','All'),yes:t('已选','Picked'),miss:t('缺片','Missing'),many:t('重号','Review'),dup:t('重复','Repeat'),skip:t('跳过','Skipped')})[code]}
+function message(code){return ({
+ files:t('超过 12,000 个文件。请分文件夹选择。','Select at most 12,000 files at once.'),
+ none:t('没有可用照片。请检查格式、文件大小和隐藏目录。','No usable photos. Check file types, size or hidden folders.'),
+ items:t('超过 2,000 项，请分批核对。','Split this list into groups of up to 2,000 picks.'),
+ length:t('清单超过 120,000 个字符。','List exceeds 120,000 characters.'),
+ token:t('单项太长或含控制符。每项最多 300 个字符。','Remove control characters and limit each entry to 300 characters.'),
+ folder:t('拖入时请只放照片。含文件夹时请改用「选文件夹」。','Drop files only. Use Folder to include subfolders.'),
+ read:t('无法读取本机文件。请重新选择后再试。','Cannot read files. Select the originals again.'),
+ huge:t('有单个文件超过 200 MiB。请先跳过该项，或只下载核对单。','One file exceeds 200 MiB. Skip it or save just the report.'),
+ longname:t('导出文件名过长。请缩短过长的原文件名或跳过该项。','An output name is too long. Shorten it or skip this pick.')
+})[code]||''}
+function url(f){if(!urls.has(f.id))urls.set(f.id,URL.createObjectURL(f.file));return urls.get(f.id)}
+function load(batch,example=false,fail=''){
+ if(!example&&isDemo&&$('input').value===demoInput)$('input').value='';
+ if(example){$('kind').value='all';$('lines').checked=false;$('input').value=demoInput;lexicon()}
+ isDemo=example;issues=fail;
+ for(const u of urls.values())URL.revokeObjectURL(u);urls.clear();
+ try{
+   source=Picks.catalog(batch);
+   if(!source.files.length&&!fail)issues='none';
+ }catch(e){source=Picks.catalog([]);issues=e.message==='files'?'files':'read'}
+ reindex();
+}
+function reindex(){
+ choices.clear();idx=Picks.index(source,$('kind').value);refresh();
+}
+function refresh(){
+ error='';page=0;filter='all';let tokens=[];
+ try{tokens=Picks.parse($('input').value,$('lines').checked)}
+ catch(e){error=e.message}
+ const keys=new Set(tokens.map(x=>x.key));for(const k of choices.keys())if(!keys.has(k))choices.delete(k);
+ model=Picks.match(idx,tokens,choices);
+ render();
+}
+function reportFor(r){
+ const name=r.item?.path;
+ switch(r.state){
+ case 'yes':return name;
+ case 'many':return t('有 '+r.set.length+' 张候选，请选一张',r.set.length+' candidates. Choose one.');
+ case 'miss':return t('没有找到匹配文件','No matching file');
+ case 'dup':return t('与第 '+r.ref+' 项重复','Same as #'+r.ref);
+ case 'skip':return t('已手动跳过','Manually skipped');
+ }
+}
+function previewable(f){return /^(jpg|jpeg|png|webp|avif)$/.test(f.ext)}
+function thumb(f,big=false){
+ const can=previewable(f);
+ const box=el('div',big?'large':'preview');
+ if(can){
+   const im=el('img');im.alt=f.name;im.decoding='async';if(!big)im.loading='lazy';
+   const fallback=()=>{box.textContent=big?t('浏览器无法预览此文件','Preview unavailable'):f.ext.toUpperCase()};
+   im.onerror=fallback;im.src=url(f);if(big)im.className='large';box.append(im);
+ }else box.textContent=big?t('此格式仅按文件名核对，不提供预览。','Name matching only. No preview for this format.'):f.ext.toUpperCase();
+ return box;
+}
+function preview(f){
+ const b=btn('',()=>{openDialog(f.name);content.append(thumb(f,true),el('p','',f.path+' · '+size(f.size)))},'preview');
+ b.setAttribute('aria-label',t('查看 ','Inspect ')+f.path);
+ const child=thumb(f);b.append(child);return b;
+}
+function placeholder(s){
+ const x=el('div','preview '+s);
+ const symbol=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ symbol.setAttribute('class','ico');symbol.setAttribute('aria-hidden','true');
+ const use=document.createElementNS('http://www.w3.org/2000/svg','use');
+ use.setAttribute('href','#photo');symbol.append(use);x.append(symbol);
+ return x;
+}
+function updateChoice(r,id){
+ if(id===null)choices.delete(r.key);else choices.set(r.key,id);
+ if(dialog.open)dialog.close();
+ model=Picks.match(idx,Picks.parse($('input').value,$('lines').checked),choices);
+ if(filter!=='all'&&!model.stats[filter]){filter='all';page=Math.floor((r.n-1)/per)}
+ render();
+}
+function openDialog(title){
+ $('dialogTitle').textContent=title;content.replaceChildren();
+ if(!dialog.open)dialog.showModal();dialog.scrollTop=0;
+}
+function resolve(r,start=0){
+ openDialog(t('选择原片 · ','Choose one · ')+r.text);
+ content.append(el('p','',t('同号文件只选一张。按目录、文件名或预览区分。','Pick one. Check the folder, filename or thumbnail.')));
+ const end=Math.min(start+24,r.set.length);
+ for(const f of r.set.slice(start,end)){
+   const item=el('div','choose'),meta=el('div','info');
+   meta.append(el('b','',f.name),el('span','extra',(f.path!==f.name?f.path+' · ':'')+size(f.size)+t(' · 文件 ',' · File ')+(f.id+1)));
+   const active=r.state==='yes'&&r.item===f;
+   const button=btn(active?t('已选','Picked'):t('选这张','Pick'),()=>updateChoice(r,f.id),active?'dark pick':'pick');
+   if(previewable(f)){
+     const image=btn('',()=>{},'preview zoom');
+     image.append(thumb(f));image.setAttribute('aria-label',t('放大核对 ','Inspect ')+f.path);
+     image.setAttribute('aria-expanded','false');
+     const pane=el('div','inspect');pane.hidden=true;
+     image.onclick=()=>{
+       const open=pane.hidden;
+       pane.replaceChildren();pane.hidden=!open;
+       image.setAttribute('aria-expanded',String(open));
+       if(open)pane.append(thumb(f,true));
+     };
+     item.append(image,meta,button);content.append(item,pane);
+   }else{item.append(thumb(f),meta,button);content.append(item)}
+ }
+ const controls=el('div','choices');
+ if(start)controls.append(btn(t('上一组','Previous'),()=>resolve(r,start-24)));
+ if(end<r.set.length)controls.append(btn(t('下一组','Next'),()=>resolve(r,end)));
+ if(r.state==='yes')controls.append(btn(t('取消选择','Reset'),()=>updateChoice(r,null)));
+ controls.append(btn(t('跳过这项','Skip'),()=>updateChoice(r,-1)));content.append(controls);
+}
+function displayRow(r){
+ const line=el('div','row '+r.state);
+ const meta=el('div','info'),action=el('div','act'),multi=r.set.length>1;
+ const file=r.item;
+ let label=r.text,extra=reportFor(r);
+ if(r.state==='yes'){
+   label=file.name;
+   extra=r.text+' → '+(file.path===file.name?file.ext.toUpperCase():file.path)+' · '+size(file.size);
+   action.append(multi?btn(t('改选','Change'),()=>resolve(r)):btn(t('跳过','Skip'),()=>updateChoice(r,-1),'plain skip'));
+ }else if(r.state==='many')action.append(btn(t('选一张','Choose'),()=>resolve(r),'warn'));
+ else if(r.state==='skip')action.append(btn(t('恢复','Undo'),()=>updateChoice(r,null),'plain undo'));
+ else if(r.state==='dup'&&multi&&choices.has(r.key)&&model.rows[r.ref-1]?.key!==r.key)action.append(btn(t('改选','Change'),()=>resolve(r)));
+ meta.append(el('strong','',label),el('span','extra',extra));
+ line.append(el('span','num',String(r.n).padStart(2,'0')),file?preview(file):placeholder(r.state),meta,el('span','pill '+r.state,statusName(r.state)),action);
+ return line;
+}
+
+function render(){
+ $('demo').hidden=!isDemo;
+ const count=idx.count,all=source.files.length;
+ const info=isDemo?t('示例图库','Sample set'):t('本机图库','Local set');
+ txt('sourceStatus',all?(info+' · '+t('范围内 '+fmt(count)+' / '+fmt(all)+' 张',fmt(count)+' of '+fmt(all)+' in scope')+(source.ignored?t(' · 忽略 '+source.ignored+' 项',' · '+source.ignored+' ignored'):'')+(count?'':t('，请检查查找范围。','. Check the filter.'))):t('还未选择原片','No files selected'));
+ txt('fileErr',message(issues));txt('parseErr',message(error));
+ const {rows,stats,picked}=model,n=rows.length,has=!!(count&&n&&!error);
+ $('export').disabled=!has;
+ $('summary').replaceChildren();$('tabs').replaceChildren();$('pagination').replaceChildren();$('rows').replaceChildren();
+ if(!has){
+   $('rows').append(el('div','empty',error?message(error):!all?t('在第 1 步选择照片文件或文件夹。','Select original files or a folder.'):!count?t('当前范围没有照片，请更换查找范围。','No photos in scope. Change the filter.'):t('粘贴文件名或片号，结果会显示在这里。','Paste filenames or numbers to see results.')));
+   txt('note',t('重新选择文件时会替换图库。','Selecting more files replaces this set.'));
+   return;
+ }
+ const bytes=picked.reduce((s,f)=>s+f.size,0);
+ $('summary').append(t(n+' 项报号，',n+' requests · '),el('strong','',t('选中 '+picked.length+' 张','Picked '+picked.length)),' · '+size(bytes));
+ for(const k of ['all','yes','many','miss','dup','skip']){
+   if(k!=='all'&&!stats[k])continue;
+   const button=btn(statusName(k),()=>{filter=k;page=0;render()});
+   button.dataset.tab=k;button.append(el('b','',k==='all'?n:stats[k]));
+   button.setAttribute('aria-pressed',filter===k?'true':'false');$('tabs').append(button);
+ }
+ const visible=filter==='all'?rows:rows.filter(x=>x.state===filter);
+ const last=Math.ceil(visible.length/per)-1;page=Math.max(0,Math.min(page,last));
+ for(const r of visible.slice(page*per,(page+1)*per))$('rows').append(displayRow(r));
+ if(last>0){
+   const turn=i=>{page=i;render();$('result').scrollIntoView({block:'start'})};
+   const prev=btn(t('上一页','Prev'),()=>turn(page-1)),next=btn(t('下一页','Next'),()=>turn(page+1));
+   prev.disabled=!page;next.disabled=page===last;
+   $('pagination').append(prev,(page+1)+' / '+(last+1),next);
+ }
+ txt('note',stats.many||stats.miss||stats.dup||stats.skip?t('ZIP 只收已选原片。重号待选，缺片、重复和跳过项可在核对单里查看。','Only picks enter the ZIP. Check the report for unresolved, missing, repeated or skipped items.'):t('已按清单顺序选好。可导出原片或完整核对单。','All picks matched in list order. Export originals or the full report.'));
+}
+function save(blob,name){
+ const u=URL.createObjectURL(blob),a=el('a');a.download=name;a.href=u;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),45000);
+}
+function report(){
+ const value=model.rows.map(r=>[r.n,r.text,statusName(r.state),reportFor(r),r.state==='yes'?r.item.size:''].map(v=>String(v).replace(/[\t\r\n]/g,' ')).join('\t'));
+ value.unshift(t('序号\t报号\t状态\t文件路径或说明\t字节','No.\tRequest\tStatus\tPath or reason\tBytes'));
+ save(new Blob(['\ufeff',value.join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}),'proof-report.txt');
+}
+async function exportGroup(g,n,b,msg){
+ if(busy)return;
+ const control=new AbortController();busy=control;
+ content.querySelectorAll('button,input').forEach(e=>e.disabled=true);
+ const name='proof-picks-'+String(n+1).padStart(2,'0')+'.zip';
+ msg.textContent=t('正在准备…','Preparing…');
+ try{
+   const blob=await makeArchive(g,(v,total)=>msg.textContent=t('打包中 ','Packing ')+Math.floor(100*v/total)+'%',control.signal);
+   if(!control.signal.aborted&&dialog.open){
+     save(blob,name);b.textContent=t('再次下载','Download again');b.classList.add('saved');
+     msg.textContent=t('已请求下载 ','Download requested for ')+name;
+   }
+ }catch(e){if(!control.signal.aborted)msg.textContent=message('read')}
+ finally{if(busy===control){busy=null;content.querySelectorAll('button,input').forEach(e=>e.disabled=false)}}
+}
+function exports(){
+ const {picked,stats}=model;
+ openDialog(t('导出选片','Export picks')+(isDemo?t(' · 示例',' · Demo'):''));
+ const summary=el('p','',t('已选 '+stats.yes+' 张，重号待选 '+stats.many+' 项，缺片 '+stats.miss+' 项，重复 '+stats.dup+' 项，跳过 '+stats.skip+' 项。',stats.yes+' picked, '+stats.many+' to review, '+stats.miss+' missing, '+stats.dup+' repeated, '+stats.skip+' skipped.'));
+ content.append(summary);
+ const actions=el('div','choices'),msg=el('div');msg.id='msg';msg.setAttribute('role','status');
+ const download=btn(t('下载核对单 TXT','Report TXT'),report);download.id='report';
+ actions.append(download);
+ if(picked.length){
+   const list=btn(t('保存已选文件名','Save filenames'),()=>save(new Blob(['\ufeff',picked.map(f=>f.name).join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}),'proof-names.txt'));list.id='names';actions.append(list);
+ }
+ if(stats.miss){
+   const missing=btn(t('保存缺片清单','Missing list'),()=>save(new Blob(['\ufeff',model.rows.filter(r=>r.state==='miss').map(r=>r.text).join('\r\n')+'\r\n'],{type:'text/plain;charset=utf-8'}),'proof-missing.txt'));missing.id='missing';actions.append(missing)
+ }
+ content.append(actions,el('p','',t('核对单含相对路径和报号。分享前请检查。','The report includes relative paths and requests. Review it before sharing.')));
+ if(!picked.length)return;
+ const label=el('label','toggle'),box=el('input');box.type='checkbox';box.id='order';
+ label.append(box,t('按选片顺序添加编号，如 0001_IMG_0042.JPG','Prefix in pick order, e.g. 0001_IMG_0042.JPG'));
+ const groups=el('div');groups.id='batches';
+ function rebuild(){
+   groups.replaceChildren();msg.textContent='';
+   let pack;
+   try{pack=Picks.batches(picked,box.checked)}catch(e){msg.textContent=message(e.message);return}
+   if(!box.checked&&pack.some(g=>g.entries.some(x=>x.name!==x.source)))groups.append(el('p','',t('个别重名或特殊文件名会自动调整。','Duplicate or special filenames will be adjusted.')));
+   pack.forEach((g,n)=>{
+     const row=el('div','exportrow'),meta=el('div');
+     meta.append(el('b','',t('第 '+(n+1)+' / '+pack.length+' 包','Batch '+(n+1)+' of '+pack.length)),el('p','',t(g.entries.length+' 张 · ',g.entries.length+' files · ')+size(g.size)));
+     const b=btn(t('下载 ZIP','Save ZIP'),()=>exportGroup(g,n,b,msg),'dark zip');
+     row.append(meta,b);groups.append(row);
+   });
+ }
+ box.onchange=rebuild;rebuild();content.append(label,el('p','',t('仅打包已选原片，每包最多 200 MiB。保留照片中的定位等元数据。关闭窗口会取消打包。','ZIPs contain only selected files, up to 200 MiB per batch. Original metadata, including location, is preserved. Close to cancel.')),groups,msg);
+}
+function switchLanguage(){en=location.hash==='#en';lexicon();render();if(dialog.open)dialog.close()}
+$('lang').onclick=()=>{location.hash=en?'zh':'en'};
+window.addEventListener('hashchange',switchLanguage);
+$('offline').onclick=()=>save(new Blob([keep],{type:'text/html;charset=utf-8'}),'proof-picker.html');
+$('export').onclick=exports;
+$('close').onclick=()=>dialog.close();
+dialog.onclose=()=>{if(busy)busy.abort();busy=null;content.replaceChildren()};
+$('clear').onclick=()=>{$('input').value='';refresh();$('input').focus()};
+$('input').oninput=refresh;
+$('lines').onchange=()=>{lexicon();refresh()};
+$('kind').onchange=reindex;
+$('sample').onclick=()=>{
+ if((!isDemo||$('input').value!==demoInput)&&!confirm(t('用虚构示例替换当前图库、清单和选择？','Replace this list, local set and choices with the demo?')))return;
+ load(files,true);
+};
+for(const name of ['file','dir']){
+ const input=$(name+'Input');$(name).onclick=()=>input.click();
+ input.onchange=()=>{if(input.files.length)load([...input.files]);input.value=''};
+}
+if(!('webkitdirectory' in $('dirInput')))$('dir').hidden=true;
+const drop=$('drop');
+for(const ev of ['dragover','drop'])window.addEventListener(ev,e=>e.preventDefault());
+drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+drop.ondragleave=()=>drop.classList.remove('over');
+drop.ondrop=e=>{
+ e.preventDefault();drop.classList.remove('over');
+ const dt=e.dataTransfer;
+ if([...dt.items].some(x=>x.webkitGetAsEntry?.()?.isDirectory))return load([],false,'folder');
+ if(dt.files.length)load([...dt.files]);
+};
+load(files,true);
+})();
+</script>
+</body></html>

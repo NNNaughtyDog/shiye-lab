@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[按号找片](https://nnnaughtydog.github.io/shiye-lab/selects/)**　粘贴片号或 JPG 文件名，在本机找出原片。重号看目录或预览再选，下载 RAW 原片包和缺片清单。
+
 - **[夹几品](https://nnnaughtydog.github.io/shiye-lab/capo/)**　输入原调和弦，按熟悉的指法推荐变调夹位置。对照实际响音和手上按法，试听或下载练习卡。
 
 - **[省料尺](https://nnnaughtydog.github.io/shiye-lab/strips/)**　填零件长度、数量、锯缝和已有余料，估算新料根数。照着分段图逐件勾选，留下可供下次使用的余料单。
@@ -23,6 +25,14 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 客户回了一串片号，怎样取出对应的 RAW 原片？
+
+打开[按号找片](https://nnnaughtydog.github.io/shiye-lab/selects/)，先用 6 张虚构示例图试试。清单里的 42 对应 IMG_0042.JPG。两张照片都以 0107 结尾，点「选一张」对照文件名和预览。选好后可导出 4 张原片，305 留在缺片清单，0042 与第一项重复，只取一次。
+
+使用自己的选片单时，先选照片或文件夹，再粘贴片号或文件名。想从 JPG 名单里找 RAW，就选「只找 RAW」。IMG_0042.jpg 可以匹配 IMG_0042.CR3。只填数字会匹配文件名末尾整段编号，42 不会选中 IMG_0142。多机重号要手动确认。文件名含空格时勾选每行一个。RAW 按文件名核对，不提供解码预览。
+
+每次最多 12,000 个文件和 2,000 条报号。可下载选中文件名、缺片清单、核对单或已选原片 ZIP。每包最多 500 张、200 MiB。原片保留拍摄信息，核对单含相对路径，分享前请检查。刷新清空，原文件不变。[下载离线版](https://nnnaughtydog.github.io/shiye-lab/selects/index.html) 可断网使用。
 
 ## 换一套熟悉的和弦，变调夹夹几品？
 
@@ -89,6 +99,8 @@
 欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实名单、班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Proof Picker](https://nnnaughtydog.github.io/shiye-lab/selects/#en) matches client picks against local photos. Paste trailing file numbers or JPEG names and filter for RAW originals. Choose between cameras with the same numbers, export missing picks or save the matched files as ZIPs. One batch holds up to 500 files and 200 MiB. The originals retain their metadata. No upload or sign-in.
 
 [Capo Match](https://nnnaughtydog.github.io/shiye-lab/capo/#en) compares the chords you hear with guitar shapes you can play. Enter up to 64 sounding chords, list your familiar shapes, then try different capo positions. Play G, D, Em and C with a capo at fret 3 to sound Bb, F, Gm and Eb. For a song two semitones higher, keep the shapes and move to fret 5. Preview with synthesized tones or download a practice card.
 
