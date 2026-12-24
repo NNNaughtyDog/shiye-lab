@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="description" content="按模具底面积换算蛋糕配方，把一盆面糊按克数分给不同尺寸的圆模、方模或中空模。逐模称重，按剩余量修正下一份。Scale a cake recipe and split batter by weight between different pans.">
+<link rel="canonical" href="https://nnnaughtydog.github.io/shiye-lab/batter/">
+<title>分糊秤 · 蛋糕换模与面糊分装 | 拾页工坊</title>
+<style>:root{--paper:#faf7ef;--white:#fffefa;--ink:#37291f;--dim:#766150;--line:#e7dfd2;--red:#a03e24;--leaf:#245a4b;--soft:#fbf1df;--shadow:0 4px 9px #67502d06;font:16px/1.5 'Segoe UI','PingFang SC','Microsoft YaHei',Arial,sans-serif;color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+[hidden],.symbols{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit;border:1px solid #d8cebf;border-radius:9px;min-width:0;min-height:40px;background:#fff;padding:8px 11px;line-height:1.36}
+button{cursor:pointer;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}
+button:not(:disabled):hover,select:hover{border-color:#977c53;background:#fffaf1}
+:focus-visible{outline:3px solid #cd6d39;outline-offset:2px}
+select,summary,input[type=checkbox],.ing{cursor:pointer}
+input,textarea,select{width:100%}
+.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;flex:none}
+a{text-decoration:none;color:inherit}
+a:hover{text-decoration:underline}
+button.link{background:transparent;color:var(--red);border:none;padding:4px 0;min-height:32px;font-size:13px}
+button.link:hover:not(:disabled){background:none;text-decoration:underline}
+button.mini{font-size:22px;line-height:1;width:36px;min-height:36px;padding:0;flex:none;background:transparent}
+.wrap{width:min(1120px,92%);margin:0 auto}
+.line,.brand,.tools,footer>span,.hero,.seg,.panline,.stat,#guide,.ingredient,.unitfield,.progress,#foot{display:flex;align-items:center}
+.line{justify-content:space-between;gap:12px}
+header{border-bottom:1px solid #e3dacb;height:72px}
+.brand{gap:10px;font-size:19px;letter-spacing:-.015em}.brand:hover{text-decoration:none}
+.tools{gap:10px}header .tools{gap:22px}
+#lang{background:transparent;padding:6px 14px;border-radius:20px;min-height:34px;font-size:13px}
+#offline{font-size:14px;color:#614b39}
+.hero{justify-content:space-between;gap:28px;padding:24px 5px}
+.eyebrow{color:var(--red);font-size:11px;font-weight:750;letter-spacing:.21em}
+h1{font-size:clamp(38px,4.4vw,54px);font-family:Georgia,'Songti SC','SimSun',serif;letter-spacing:-.03em;line-height:1.15;margin:6px 0 8px}
+.hero p{color:#6b5848;line-height:1.6}
+#bowl{flex:none;width:26%;margin-right:5%;max-height:135px}
+.layout{display:grid;grid-template-columns:minmax(0,435px) minmax(0,1fr);align-items:start;gap:22px}
+.card,dialog{border:1px solid var(--line);background:var(--white);box-shadow:var(--shadow);border-radius:19px;min-width:0;padding:22px 24px}
+.seg{background:#f1ede5;padding:4px;border-radius:12px}
+.seg button{flex:1;padding:8px 6px;border:none;background:none;color:var(--dim);font-size:15px}
+.seg button[aria-pressed=true]{background:white;color:var(--red);box-shadow:0 2px 7px #64350d18;border:1px solid #e6ded0}
+h2,.heading{font-size:18px;line-height:1.4;font-weight:680;letter-spacing:-.02em}
+h3{font-size:17px;font-weight:650}
+#original,#netbox{margin:20px 0 17px}
+#netbox .unitfield{margin:8px 0}
+#netbox small,.fine,details,#limits,.note{color:var(--dim);font-size:13px;line-height:1.6}
+.targets,#form{padding-top:13px;border-top:1px solid var(--line);margin-top:14px}
+.panedit{margin:10px 0;position:relative;display:grid;gap:9px;grid-template-columns:1fr 1fr;align-items:end}
+.panedit+.panedit{margin-top:14px}
+.panline{display:contents}
+.panline select{font-size:14px;padding:8px 7px;min-height:41px}
+.panline select:first-of-type{padding-left:41px;grid-column:1;grid-row:1}
+.badge{position:absolute;top:9px;left:9px;display:grid;place-items:center;width:24px;height:24px;pointer-events:none;background:#f0ede4;color:#66523e;border-radius:50%;font-weight:700;font-size:13px}
+[data-group=p0] .badge{background:#ffe4a8;color:#834618}
+[data-group=p1] .badge{background:#cfe8d4;color:#265941}
+[data-group=p2] .badge{background:#ffcdba;color:#873b29}
+[data-group=p3] .badge{background:#e7e0f8;color:#524d72}
+[data-group=p4] .badge{background:#dceffd;color:#255666}
+[data-group=p5] .badge{background:#ece6b9;color:#76601a}
+.panline select:nth-of-type(2){grid-column:2;grid-row:1}
+.remove{position:absolute;right:0;top:2px;border:0;color:#8a6957}
+.panedit:has(.remove) select:nth-of-type(2){width:calc(100% - 40px)}
+.dims{display:grid;grid-template-columns:1fr 1fr minmax(64px,.7fr);gap:8px;grid-column:1/-1}
+.dims.single{grid-template-columns:1fr minmax(74px,.42fr)}
+.field{font-weight:500;display:block;min-width:0}
+.field>span:first-child{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
+.field input{font-weight:600;background:#fffdfa}
+.panedit.invalid input{border-color:#b8562f}
+#list{display:block;resize:vertical;line-height:1.52;margin:9px 0 7px;font-size:15px;min-height:97px;white-space:pre-wrap;overflow-wrap:anywhere}
+#params{padding-bottom:15px}
+.bottom{margin-top:11px}
+#jump{display:none;color:var(--red);font-size:14px;font-weight:650}
+#warning,#empty,#stepError{padding:12px 14px;background:#fff0df;border-radius:9px;color:#98301d;margin-top:12px;font-size:14px}
+#out{padding:24px 27px;scroll-margin-top:14px}
+.title{justify-content:flex-start;gap:10px}
+.title h2{font-size:23px;letter-spacing:-.045em}
+.title .tools{margin-left:auto;gap:8px}
+#sample{border-radius:5px;background:#f9edda;color:#8c542a;font-size:12px;font-weight:600;padding:3px 8px}
+#stats{margin:22px 0 0;display:grid;grid-template-columns:1.1fr 1.2fr .9fr;max-width:100%;align-items:stretch}
+#stats:has(.stat:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+.stat{align-items:flex-start;flex-direction:column;justify-content:space-between;gap:4px;min-width:0}
+.stat+.stat{border-left:1px solid var(--line);padding-left:clamp(9px,1.8vw,27px)}
+.stat span{font-size:13px;color:var(--dim)}
+.stat strong{font-size:clamp(22px,2.6vw,35px);font-weight:670;line-height:1.22;letter-spacing:-.04em;overflow-wrap:anywhere;max-width:100%}
+.stat:first-child strong{color:var(--red)}
+.stat small{font-size:20px;margin-left:5px;font-weight:500}
+#basis{font-size:13px;margin:12px 0 14px;color:var(--dim)}
+#diagram{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 6px;align-items:start;background:linear-gradient(90deg,#a6733920 1px,transparent 1px),linear-gradient(#a673391a 1px,transparent 1px),#fff8e8;background-size:19px 19px;border:1px solid #e9dabc;border-radius:14px;padding:18px 10px}
+#diagram[data-count='1']{grid-template-columns:1fr}
+#diagram:is([data-count='2'],[data-count='4']){grid-template-columns:repeat(2,minmax(0,1fr))}
+.portion{display:flex;align-items:center;flex-direction:column;text-align:center;overflow-wrap:anywhere;gap:1px;max-width:100%}
+.portion>*{max-width:100%}.caption{font-size:13px;font-weight:650;color:#584632}
+.portion svg{width:124px;display:block;max-width:100%}
+.share{font-size:21px;line-height:1.35;letter-spacing:-.025em}
+.portion small{font-size:12px;color:var(--dim)}
+#guide{gap:15px;margin:17px 0}
+#start,.solid{border-color:var(--leaf);background:var(--leaf);color:#fff;font-size:16px;min-height:47px;border-radius:11px;padding:11px 20px;flex:none}
+#start:hover,button.solid:not(:disabled):hover{background:#174233;border-color:#174233}
+#start .ico{width:21px;height:21px}
+#ingredients,#record{margin-top:18px;padding-top:17px;border-top:1px solid var(--line)}
+#uncheck{color:var(--leaf);opacity:1}
+#uncheck:disabled{color:var(--dim)}
+.tr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr);gap:9px;font-size:15px;padding:9px 6px;align-items:center}
+.tr>*{min-width:0;overflow-wrap:anywhere}
+.tr>*:not(:first-child){text-align:right;color:var(--dim)}
+.tr>b:last-child{color:var(--leaf);font-size:16px}
+.headings{font-size:13px;color:var(--dim)}
+.ing{border-top:1px dashed var(--line);min-height:45px}
+.ing:hover{background:#f9f6ed}
+.ingredient{gap:10px;min-width:0}
+.ingredient input{width:18px;height:18px;margin:0;min-height:0;accent-color:var(--leaf);flex:none}
+.ingredient span{min-width:0}
+.ing:has(input:checked) .ingredient span{text-decoration:line-through;color:var(--dim)}
+.ing:has(input:checked){background:#eef5ed}
+#weightnote{margin-top:8px}
+#record h3{margin-bottom:8px}
+.recordRow{border-top:1px dashed var(--line);font-size:14px;padding:8px 0}
+.recordRow b{color:var(--leaf);text-align:right}
+#method{border-top:1px solid var(--line);margin-top:18px;padding-top:14px}
+summary{font-weight:650;width:fit-content;color:#604936;min-height:28px;font-size:14px}
+#rules p{margin:7px 0}
+#limits{margin-top:7px}
+footer.wrap{border-top:1px solid var(--line);color:var(--dim);font-size:13px;padding:20px 0 29px;margin-top:28px}
+footer>span{gap:7px}footer a{flex:none}
+dialog{padding:21px 26px;width:min(430px,92%);max-height:91dvh;color:var(--ink);box-shadow:0 24px 80px #30160538;overflow-wrap:anywhere}
+dialog::backdrop{background:#23160875}
+body:has(dialog[open]){overflow:hidden}
+#step{margin-top:15px}
+#step h3{font-size:21px;text-align:center}
+#step .solid{width:100%;margin-top:18px}
+.unitfield{position:relative}
+.unitfield b{position:absolute;right:14px;font-size:17px;color:var(--dim)}
+.unitfield input{padding:10px 38px 10px 14px;font-size:20px;font-weight:600}
+.field.weight{margin:14px 0 5px}
+.field.weight>span:first-child{font-size:14px;font-weight:600}
+#step .fine{margin-top:10px}
+.progress{gap:4px}
+.progress i{height:6px;flex:1;border-radius:8px;background:#eee7d7}
+.progress .filled{background:var(--leaf)}
+.progress .current{background:#e5923e}
+.kicker{text-align:center;color:var(--dim);font-size:14px;margin:15px 0 8px}
+.bigweight{text-align:center;color:var(--red);font-size:56px;line-height:1.3;font-weight:690;letter-spacing:-.03em;margin:2px 0 20px}
+.bigweight small{font-size:26px}
+.doneTitle{margin-top:20px;color:var(--leaf)}
+#foot{justify-content:space-between;gap:10px;margin-top:12px}
+#foot:empty{margin:0}
+
+@media(min-width:1041px){
+ .panedit{grid-template-columns:minmax(0,1.04fr) 73px 91px 59px;align-items:end;gap:6px;margin:6px 0 10px}
+ .panline select:first-of-type{grid-row:auto;padding-left:35px;font-size:14px;padding-right:0}
+ .panline select:nth-of-type(2){grid-row:auto;grid-column:2;padding-inline:5px;font-size:14px}
+ .badge{top:auto;bottom:9px;left:7px;width:22px;height:22px}
+ .dims.single{display:contents}
+ .dims:not(.single){grid-column:1/-1}
+ .panedit:has(.remove) select:nth-of-type(2){width:100%}
+ .panedit:has(.remove){padding-right:30px}
+ .panedit:has(.remove) .remove{top:auto;bottom:2px;right:0;width:30px}
+ .panedit:has(.dims:not(.single)){grid-template-columns:1fr 1fr;margin-top:10px}
+ .panedit:has(.dims:not(.single)) .badge{top:9px}
+ .panedit:has(.dims:not(.single)) .remove{top:2px;bottom:auto}
+ .field input{padding-inline:9px;min-height:41px}
+ .field.weight input{padding-inline:13px 36px}
+}
+@media(max-width:1040px){
+ .wrap{width:min(94%,976px)}.layout{grid-template-columns:minmax(0,37fr) minmax(0,55fr);gap:16px}
+ .card,#out{padding:18px}
+ #bowl{margin-right:2%}
+ .hero{padding-block:23px}
+ #guide{gap:12px}#start{padding-inline:14px}
+ #diagram{padding:14px 8px}.portion svg{width:108px}
+ .share{font-size:18px}.title .tools button{padding-inline:10px}
+ .tr{font-size:14px}.tr>b:last-child{font-size:15px}
+}
+@media(max-width:800px){
+ .layout{grid-template-columns:minmax(0,1fr)}.wrap{width:min(92%,620px)}
+ #jump{display:block}.hero{gap:12px}.hero p{font-size:14px}
+ #bowl{width:30%;margin:0}
+ .panedit{grid-template-columns:minmax(0,1fr) 80px minmax(80px,1fr) 74px;align-items:end;gap:7px}
+ .panline select:first-of-type,.panline select:nth-of-type(2){grid-row:auto}
+ .dims.single{display:contents}
+ .panedit:has(.remove){padding-right:38px}
+ .panedit:has(.remove) .remove{top:auto;bottom:2px;right:0}
+ .panedit:has(.remove) select:nth-of-type(2){width:100%}
+ .badge{top:auto;bottom:9px}
+ .panedit:has(.dims:not(.single)){grid-template-columns:1fr 1fr}
+ .panedit:has(.dims:not(.single)) .badge{top:9px}
+ .panedit:has(.dims:not(.single)) .remove{top:2px;bottom:auto}
+ .panline select,#list{font-size:16px}
+ .stat strong{font-size:28px}#stats{margin-top:16px}
+}
+@media(max-width:525px){
+ header{height:61px}.brand{gap:7px;font-size:16px}.brand svg{width:27px;height:27px}
+ header .tools{gap:11px}#offline,#lang{font-size:13px}#lang{padding:5px 10px}
+ .hero{position:relative;padding:22px 1px 17px;display:block}
+ #bowl{position:absolute;top:11px;right:0;width:37%;max-width:170px}
+ .eyebrow{font-size:10px;letter-spacing:.13em}
+ h1{font-size:36px;margin:4px 0 14px}
+ [lang=en] h1{font-size:clamp(26px,7vw,34px)}
+ .hero p{font-size:13px}
+ .card,#out{padding:15px;border-radius:16px}
+ .seg button{font-size:14px;min-height:42px}
+ .panedit{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+ .dims.single{display:grid}
+ .panedit:has(.remove){padding-right:0}
+ .panedit:has(.remove) .remove{top:3px;bottom:auto}
+ .panedit:has(.remove) select:nth-of-type(2){width:calc(100% - 38px)}
+ .badge{top:9px}
+ .panline select{padding-left:5px;padding-right:0}
+ .panline select:first-of-type{padding-left:36px}
+ .field input{padding:8px}
+ .field.weight input{padding-right:35px}
+ #original,#netbox{margin:14px 0}
+ #list{height:126px}
+ .title{gap:7px}.title h2{font-size:19px}
+ .title .tools{gap:5px}
+ .title .tools button{font-size:13px;padding-inline:8px;gap:5px}
+ .title .ico{width:16px;height:16px}
+ #sample{font-size:11px;padding:3px 5px}
+ #diagram{grid-template-columns:repeat(2,minmax(0,1fr));padding:13px 4px}
+ .portion svg{width:95px}.caption,.portion small{font-size:12px}
+ #stats{grid-template-columns:1.15fr 1.28fr .86fr}
+ .stat span{font-size:12px}.stat strong{font-size:clamp(19px,5.75vw,28px)}.stat small{font-size:14px}
+ #guide{flex-direction:column;align-items:stretch;gap:8px;text-align:center}
+ .tr{font-size:14px;padding:10px 0;gap:5px}.tr>b:last-child{font-size:14px}
+ .ingredient{gap:7px}
+ #ingredients .line{gap:6px}
+ .headings{font-size:12px}
+ footer.wrap{font-size:12px}
+ dialog{padding:16px}
+}
+@media(max-width:380px){
+ .title .ico,#offline .ico{display:none}
+ h3{font-size:16px}
+ #bowl{top:16px}
+ #uncheck{font-size:12px}
+ #params,#out{padding:12px}
+ .panline select{font-size:14px}
+}
+@media print{
+ @page{size:A4;margin:12mm}
+ body,:root{background:#fff;color:#222;font-size:11pt;print-color-adjust:exact}
+ header.wrap,footer.wrap,#params,.tools,.hero,#guide,#uncheck,details,#warning,dialog{display:none!important}
+ .wrap{width:100%;margin:0}
+ .layout{display:block}
+ .card,#out{border:none;box-shadow:none;padding:0}
+ .title h2:before{content:'Batter Split   /   ';font:600 12pt Georgia;color:#865534}
+ .title h2{font-size:15pt}
+ #stats{margin-top:12px}.stat strong{font-size:18pt}
+ #diagram{padding:10px;break-inside:avoid}
+ .portion svg{width:74px}.share{font-size:12pt}
+ .ing,.recordRow{break-inside:avoid;padding:6px 0;min-height:30px}
+ .tr,.tr>b:last-child{font-size:10pt}
+ .stat span,#basis,.fine,#limits{font-size:9pt}
+ h3,.headings{break-after:avoid}
+ #limits{margin-top:12px}
+}
+</style>
+</head>
+<body>
+<svg hidden class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+ <symbol viewBox="0 0 24 24" id="i-dl"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-print"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-scale"><path d="M4 3h16a8 8 0 0 1-16 0zM5 11h14l2 9H3zM12 17l2-3"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-lock"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+ <symbol viewBox="0 0 24 24" id="i-reset"><path d="M3 4v7h7M3 11a9 9 0 1 1 2 7"/></symbol>
+</svg>
+<header class="wrap line">
+ <a class="brand" href="https://nnnaughtydog.github.io/shiye-lab/">
+  <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#192f30"/><path d="M8 7h11l5 5v12H8z" fill="#fffdf5" transform="rotate(10 16 16)"/><path d="M6 13h8l2.5 2.5H27L24 26H5z" fill="#fd8550"/></svg>
+  <b data-en="Shiye Lab">拾页工坊</b></a>
+ <div class="tools"><button class="link" id="offline"><svg class="ico"><use href="#i-dl"/></svg><span data-en="Save offline">下载离线版</span></button><button id="lang" data-en="中文">English</button></div>
+</header>
+<main class="wrap">
+ <div class="hero">
+  <div class="intro">
+   <div class="eyebrow" data-en="BAKING  /  PAN CONVERTER">BATTER SPLIT</div>
+   <h1 data-en="Batter Split">分糊秤</h1>
+   <p data-en="Resize the recipe. Divide one bowl between different pans, gram by gram.">换模具，算配方。一盆面糊分给不同尺寸的模具，逐个称准。</p>
+  </div>
+  <svg id="bowl" aria-hidden="true" viewBox="0 0 310 142" fill="none">
+   <defs>
+    <pattern id="cloth" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(8)">
+     <rect width="24" height="24" fill="#fff8e8"/><path d="M0 0h12v24H0zM0 12h24v12H0z" fill="#bc5741" opacity=".31"/>
+    </pattern>
+    <linearGradient id="glaze"><stop stop-color="#22584d"/><stop offset=".55" stop-color="#3e8070"/><stop offset="1" stop-color="#6a9a86"/></linearGradient>
+   </defs>
+   <path d="m9 91 196-26 97 48-195 27Z" fill="url(#cloth)" stroke="#d8a68e"/>
+   <ellipse cx="145" cy="111" rx="80" ry="12" fill="#713d2c" opacity=".13"/>
+   <path d="M64 49h154q-3 42-51 64-21 6-52 0Q71 95 64 49Z" fill="url(#glaze)" stroke="#244b41" stroke-width="2.5"/>
+   <ellipse cx="141" cy="49" rx="79" ry="19" fill="#e8eddb" stroke="#244b41" stroke-width="2.5"/>
+   <ellipse cx="141" cy="51" rx="70" ry="13.5" fill="#f3c36b" stroke="#946341" stroke-width="1.6"/>
+   <path d="M89 52q11-13 51-6t54 1M124 56q3-8 22-3t36-1M85 74q4 10 19 18" stroke="#ffecb4" stroke-width="3.8" stroke-linecap="round"/>
+   <g transform="rotate(59 163 49)" stroke="#432d22" stroke-width="2.3">
+    <path d="M162 14c-37 30-18 59 0 59s36-29 0-59Zm0 0c-16 28-12 59 0 59s16-31 0-59ZM162 14v58" fill="none"/>
+    <path d="M156 15V-44a6 6 0 0 1 12 0v59Z" fill="#d77747"/>
+    <path d="M155 12h14v9h-14z" fill="#e0d5b9"/>
+    <path d="M159-40v43" stroke="#f8b465" stroke-width="3"/>
+   </g>
+   <path d="M118 54q14-8 26-1t35 2l-13 7q-39 5-53-3Z" fill="#f3c36b"/>
+   <path d="M116 56q15-7 29-2t30 2" stroke="#ffecb4" stroke-width="3" stroke-linecap="round"/>
+   <g stroke="#764626" stroke-width="2">
+    <ellipse cx="246" cy="88" rx="19" ry="25" transform="rotate(28 246 88)" fill="#e5a972"/>
+    <ellipse cx="225" cy="101" rx="18" ry="24" transform="rotate(60 225 101)" fill="#fff1d3"/>
+   </g>
+   <g fill="#ae744c"><circle cx="247" cy="75" r="1.6"/><circle cx="241" cy="82" r="1.4"/><circle cx="254" cy="80" r="1.9"/><circle cx="214" cy="99" r="1.4"/><circle cx="219" cy="96" r="1.2"/></g>
+   <path d="M39 41h16M47 33v16M252 46h9M256.5 41v10" stroke="#c55c3c" stroke-width="3" stroke-linecap="round"/>
+   <g fill="#d59326"><circle cx="71" cy="17" r="3.5"/><circle cx="30" cy="70" r="2.5"/><circle cx="267" cy="28" r="3.5"/></g>
+  </svg>
+ </div>
+ <div class="layout">
+  <section id="params" class="card">
+   <div class="seg" role="group">
+    <button id="recipe" aria-pressed="true" data-en="Scale a recipe">按配方换模</button>
+    <button id="mix" aria-pressed="false" data-en="Split by weight">已有面糊</button>
+   </div>
+   <div id="original"><h2 data-en="Original pans">原配方用模</h2><div id="from"></div></div>
+   <div id="netbox" hidden>
+    <label for="grams" class="heading" data-en="Net batter weight">面糊净重</label>
+    <div class="unitfield"><input id="grams" inputmode="numeric" autocomplete="off" value="650"><b>g</b></div>
+    <small data-en="Exclude the bowl. Enter whole grams.">扣除容器，按整克填写。</small>
+   </div>
+   <div class="targets">
+    <div class="line"><h2 data-en="Pans to fill">这次用模</h2><button class="link" id="add" data-en="+ Add size">＋ 添加尺寸</button></div>
+    <div id="to"></div>
+    <p class="fine" data-en="Use inside dimensions. Each size can have its own unit.">填模具内侧尺寸。每组可分别选英寸或厘米。</p>
+   </div>
+   <div id="form">
+    <div class="line"><h2><label for="list" data-en="Original ingredients">原配方用量</label></h2><button id="clear" class="link" data-en="Clear">清空</button></div>
+    <textarea id="list" rows="6" spellcheck="false" autocomplete="off" aria-describedby="units"></textarea>
+    <p id="units" class="fine" data-en="One per line, e.g. Flour 160 g. Use g or kg. Weigh eggs without shells.">每行一项，如「面粉 160 g」。支持克和千克。鸡蛋填去壳净重。</p>
+   </div>
+   <div class="bottom line"><button id="reset" class="link"><svg class="ico"><use href="#i-reset"/></svg><span data-en="Restore demo">还原示例</span></button><a href="#out" id="jump" data-en="See plan ↓">查看分装单 ↓</a></div>
+   <div id="warning" role="alert" hidden></div>
+  </section>
+  <section id="out" class="card">
+   <div class="line title"><h2 data-en="Pour plan">分装单</h2><span id="sample" data-en="Demo">虚构示例</span>
+    <div class="tools"><button id="text"><svg class="ico"><use href="#i-dl"/></svg>TXT</button><button id="print"><svg class="ico"><use href="#i-print"/></svg><span data-en="Print">打印</span></button></div>
+   </div>
+   <div id="empty" hidden></div>
+   <div id="active">
+    <div id="stats" aria-live="polite"></div>
+    <p id="basis"></p>
+    <div id="diagram"></div>
+    <div id="guide"><button id="start"><svg class="ico"><use href="#i-scale"/></svg><span id="cta"></span></button><p class="fine" id="stepHint"></p></div>
+    <section id="ingredients">
+     <div class="line"><h3 data-en="Weigh ingredients">称料清单</h3><button id="uncheck" class="link"></button></div>
+     <div class="tr headings"><span data-en="Ingredient">原料</span><span data-en="Before">原方</span><span data-en="Now">这次用量</span></div>
+     <div id="checklist"></div>
+     <p id="weightnote" class="fine" data-en="Quantities are estimates. Ingredient weights show up to two decimals. Pan targets use whole grams.">各项按比例估算，最多显示两位小数。分装目标取整克。</p>
+    </section>
+    <div id="record" hidden></div>
+   </div>
+   <details id="method"><summary data-en="How the calculation works">怎么算的？</summary><div id="rules"></div></details>
+   <p id="limits" data-en="For straight-sided pans and the same batter depth. Check capacity and leave room for rise. Baking times and temperatures are outside this estimate.">以直壁模具、同种面糊、入模厚度相同为前提。请核对容量并预留膨胀空间，烘烤时间和温度需另行判断。</p>
+  </section>
+ </div>
+</main>
+<footer class="wrap line">
+ <span><svg class="ico"><use href="#i-lock"/></svg><span data-en="Calculated on this device. Reloading clears your data.">在本机计算，刷新后清空。</span></span>
+ <a href="https://github.com/NNNaughtyDog/shiye-lab/issues" rel="noopener noreferrer" target="_blank" data-en="Feedback ↗">问题反馈 ↗</a>
+</footer>
+<dialog id="dialog" aria-labelledby="stepTitle">
+ <div class="line"><h2 id="stepTitle"></h2><button id="close" class="mini">×</button></div>
+ <div id="step"></div>
+ <p id="stepError" role="alert" hidden></p>
+ <div id="foot"></div>
+</dialog>
+<script>'use strict';
+const Batter=(()=>{
+ const MAX=100000;
+ const fail=(code,line=0)=>{throw Object.assign(new Error(code),{line})};
+ const canon=x=>String(x??'').normalize('NFKC').trim();
+ function num(raw){
+   const x=canon(raw);
+   return /^(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)$/.test(x)?Number(x):NaN;
+ }
+ function whole(raw,limit=MAX,code='weight'){
+   const v=num(raw);if(!Number.isInteger(v)||v<1||v>limit)fail(code);
+   return v;
+ }
+ function dimension(v,unit){
+   if(!['in','cm'].includes(unit))fail('unit');
+   const cm=num(v)*(unit==='in'?2.54:1);
+   if(!Number.isFinite(cm)||cm<0.5-1e-9||cm>180+1e-9)fail('dimension');
+   return cm;
+ }
+ function area(p){
+   if(!['round','rect','ring'].includes(p.kind))fail('kind');
+   const a=dimension(p.a,p.unit);
+   if(p.kind==='round')return Math.PI*a*a/4;
+   const b=dimension(p.b,p.unit);
+   if(p.kind==='rect')return a*b;
+   if(b>=a)fail('hole');
+   return Math.PI*(a-b)*(a+b)/4;
+ }
+ function group(p){
+   const single=area(p),count=whole(p.n,24,'count');
+   return {pan:p,single,count,area:single*count};
+ }
+ function ingredients(text){
+   if(typeof text!=='string'||text.length>6000)fail('length');
+   const list=[];
+   text.split(/\r\n?|\n/).forEach((raw,i)=>{
+     const s=canon(raw);if(!s)return;
+     if(list.length===36)fail('length',i+1);
+     const end=s.match(/^(.+?)(?:\s*[:：]\s*|\s+)(\d+(?:\.\d+)?|\.\d+)\s*(kg|千克|公斤|g|克)?$/i)
+       ||s.match(/^([^\d.\/,]+?)(\d+(?:\.\d+)?|\.\d+)\s*(kg|千克|公斤|g|克)$/i);
+     const start=!end&&s.match(/^(\d+(?:\.\d+)?|\.\d+)\s*(kg|千克|公斤|g|克)(?:\s+|(?=\p{Script=Han}))(.+)$/iu);
+     if(!end&&!start)fail('line',i+1);
+     const name=(end?end[1]:start[3]).trim(),unit=(end?end[3]:start[2])||'g';
+     const grams=num(end?end[2]:start[1])*(/^(?:kg|千克|公斤)$/i.test(unit)?1000:1);
+     if(!name||name.length>42||!/[\p{L}]/u.test(name)||/[\x00-\x1f\u007f\u202A-\u202E\u2066-\u2069]/.test(name)||
+        /[+\-/:.,]$/.test(name)||/^\d+([./ ]|$)/.test(name)||/\s\d+(?:\.\d+)?$/.test(name)||!(grams>=0.01&&grams<=MAX))fail('line',i+1);
+     list.push({name,grams});
+   });
+   if(!list.length)fail('empty');
+   return list;
+ }
+ // Apportion the integer grams once, across individual pans in display order.
+ function split(weight,weights){
+   const total=whole(weight);
+   const area=weights.reduce((s,x)=>s+x,0);
+   if(!weights.length||weights.length>24||weights.some(x=>!(Number.isFinite(x)&&x>0))||!Number.isFinite(area))fail('groups');
+   const target=weights.map(x=>total*x/area),portions=target.map(Math.floor);
+   let rest=total-portions.reduce((s,v)=>s+v,0);
+   const order=target.map((v,i)=>({i,f:v-portions[i]})).sort((a,b)=>b.f-a.f||a.i-b.i);
+   for(let i=0;i<rest;i++)portions[order[i].i]++;
+   if(portions.some(x=>x<1))fail('little');
+   return portions;
+ }
+ function plan(input){
+   if(!Array.isArray(input.targets)||!input.targets.length||input.targets.length>6)fail('groups');
+   const groups=input.targets.map(group);
+   const size=groups.reduce((s,x)=>s+x.area,0);
+   if(groups.reduce((s,x)=>s+x.count,0)>24)fail('groups');
+   const pans=[];
+   groups.forEach((g,i)=>{
+     g.index=i;g.first=pans.length;
+     for(let j=0;j<g.count;j++)pans.push({area:g.single,group:i,seq:j+1,id:String.fromCharCode(65+i)+(g.count===1?'':j+1)});
+   });
+   let factor=null,original=null,recipe=[],grams,source=null;
+   if(input.mode==='recipe'){
+     source=group(input.source);factor=size/source.area;
+     recipe=ingredients(input.list).map(x=>({...x,scaled:x.grams*factor}));
+     original=recipe.reduce((s,r)=>s+r.grams,0);
+     const ideal=original*factor;
+     if(!Number.isFinite(ideal)||ideal>MAX+.0000001||ideal<1-.0000001)fail('scale');
+     grams=Math.round(ideal+1e-9);
+   }else if(input.mode==='mix')grams=whole(input.grams);
+   else fail('mode');
+   const portions=split(grams,pans.map(p=>p.area));
+   groups.forEach(g=>{
+     g.portions=portions.slice(g.first,g.first+g.count);
+     g.grams=g.portions.reduce((s,v)=>s+v,0);
+   });
+   return {source,groups,pans,original,recipe,factor,grams,portions};
+ }
+ function pour(plan,net,done){
+   const total=whole(net);
+   if(!Array.isArray(done)||done.length>plan.pans.length)fail('amount');
+   const used=done.reduce((s,n)=>s+whole(n,MAX,'amount'),0),left=total-used;
+   const areas=plan.pans.map(p=>p.area);
+   if(left<0||(done.length===areas.length?left!==0:left<1))fail('amount');
+   // Follow the original integer plan when a pour is exact. Re-apportion only after deviations.
+   let next=split(total,areas),remaining=total;
+   done.forEach((v,i)=>{
+     const target=next.shift();remaining-=v;
+     if(target!==v&&next.length)next=split(remaining,areas.slice(i+1));
+   });
+   return {total,used,left,next,done:done.slice(),all:[...done,...next]};
+ }
+ return {num,whole,dimension,area,ingredients,split,plan,pour};
+})();
+if(typeof module!=='undefined')module.exports=Batter;
+
+'use strict';
+(()=>{
+ const $=s=>document.getElementById(s);
+ const el=(tag,cn='',s='')=>{const n=document.createElement(tag);n.className=cn;n.textContent=s;return n};
+ const btn=(text,fn,cn='')=>{const n=el('button',cn,text);n.onclick=fn;return n};
+ const markup='<!doctype html>\n'+document.documentElement.outerHTML;
+ const zh=new Map(Array.from(document.querySelectorAll('[data-en]'),n=>[n,n.textContent]));
+ const $list=$('list'),dlg=$('dialog'),step=$('step');
+ let en=location.hash==='#en',mode='recipe',source,targets,plan,session=null,checks=new Set(),isSample=true;
+ const t=(x,y)=>en?y:x;
+ const sample=()=>t('低筋面粉 160 g\n全蛋液 240 g\n牛奶 160 g\n细砂糖 144 g\n植物油 92 g\n泡打粉 4 g',
+ 'Cake flour 160 g\nBeaten egg 240 g\nMilk 160 g\nSugar 144 g\nOil 92 g\nBaking powder 4 g');
+ const round=(d)=>({kind:'round',unit:'in',a:String(d),b:String(d/2),n:'1'});
+ const letter=i=>String.fromCharCode(65+i);
+ const fixed=(n,d=2)=>String(Number((n+1e-10).toFixed(d)));
+ const qty=(n,d=2)=>Number(fixed(n,d))===0&&n>0?'<'+(10**-d).toFixed(d):fixed(n,d);
+ const g=n=>qty(n,2)+' g';
+ const total=n=>Number(n).toLocaleString('en-US');
+ const unit=p=>p.unit==='in'?t('英寸','in'):t('厘米','cm');
+ const kind=k=>({round:t('圆模','Round'),rect:t('方模','Rectangle'),ring:t('中空','Ring')})[k];
+ const describe=p=>{
+  const a=qty(+Batter.num(p.a),4),b=qty(+Batter.num(p.b),4);
+  const spec=p.kind==='round'?'Ø '+a:p.kind==='rect'?a+' × '+b:'Ø '+a+' / Ø '+b;
+  return spec+' '+unit(p);
+ };
+ const full=p=>kind(p.kind)+' '+describe(p)+' × '+Batter.whole(p.n,24);
+ const factor=n=>qty(n,4)+'×';
+ function error(e){
+  return ({dimension:t('尺寸请填 0.5 到 180 厘米之间的数值，或等值英寸。','Each size must be 0.5 to 180 cm or its equivalent in inches.'),
+   hole:t('中空直径必须小于外圈直径。','The hole must be smaller than the outer diameter.'),
+   count:t('每组数量需为 1 至 24 的整数。','Use 1 to 24 whole pans per size.'),
+   groups:t('最多 6 组尺寸，这次用模总计不超过 24 个。','Use up to 6 sizes and 24 pans in total.'),
+   line:t('第 '+e.line+' 行请填一个原料名和正数克重，如「低筋面粉 160 g」。','Check line '+e.line+'. Use a name and a positive weight, e.g. Cake flour 160 g.'),
+   length:t('最多 36 项、6,000 字符。','Limit the list to 36 items and 6,000 characters.'),
+   empty:t('请填写原料和克数，或切换到「已有面糊」。','Enter your ingredients or switch to Split by weight.'),
+   scale:t('换算后总重需在 1 至 100,000 克之间。','Scaled total must be 1 to 100,000 g.'),
+   weight:t('净重请填 1 至 100,000 的整克数。','Enter a whole net weight from 1 to 100,000 g.'),
+   amount:t('请填正整数，为剩下的模具留足面糊。最后一个模具应分完余量。','Use whole grams and leave enough for the remaining pans. The last pan takes the balance.'),
+   little:t('按此比例会有模具分不到 1 克。请核对净重或尺寸。','One or more pans would get zero grams. Check weights or sizes.')
+  })[e.message]||t('请检查输入。','Check your entries.');
+ }
+ function localize(){
+  document.documentElement.lang=t('zh-CN','en');
+  document.title=t('分糊秤 · 蛋糕换模与面糊分装 | 拾页工坊','Batter Split · Resize cake recipes and portion batter | Shiye Lab');
+  for(const [x,c] of zh)x.textContent=en?x.dataset.en:c;
+  $('close').setAttribute('aria-label',t('收起分装','Close'));
+  $list.placeholder=t('低筋面粉 160 g\n鸡蛋液 240 g','Cake flour 160 g\nEggs 240 g');
+  const help=[
+   t('直壁圆模按直径的平方乘 π 再除以 4，方模按长乘宽，中空模扣除中间圆孔。统一换成厘米后按每组数量相加。','For round pans use π × diameter² ÷ 4. For rectangles use length × width. Subtract the central circle for ring pans. Dimensions are converted to cm before adding the areas.'),
+   t('配方倍率等于新模总底面积除以原模总底面积。以原料总重估算面糊净重，碗壁残留等会影响实际重量，建议分装前重新称净重。','The multiplier is the new total area divided by the original area. Ingredient weights estimate the total. Weigh the batter before pouring to account for losses.'),
+   t('按各模底面积占比分装，先向下取整，再按小数部分从大到小补齐余下的克数。遇到实际倒入量有偏差，后面的模具按余量重新分配。','Each share is rounded down, then leftover grams go to the largest remainders. Enter the actual pour to redistribute what remains across the other pans.'),
+   t('每项标克或千克，原料名在前时可省略克。不要混入装饰、夹馅或按个数计的原料。支持 36 项、6 组目标尺寸、共 24 个目标模具。改动输入会清空勾选和分装进度。','Enter g or kg. A bare number after the name means grams. Exclude fillings and decorations. Up to 36 ingredients, 6 target sizes and 24 target pans. Editing inputs clears checks and pouring progress.')
+  ];
+  $('rules').replaceChildren(...help.map(s=>el('p','',s)));
+ }
+ function field(text,n){const w=el('label','field');w.append(el('span','',text),n);return w}
+ function select(id,values,v,fn){
+   const n=el('select');n.id=id;
+   for(const [key,label] of values){const o=el('option','',label);o.value=key;n.append(o)}
+   n.value=v;n.onchange=()=>fn(n.value);return n;
+ }
+ function panEditor(p,i){
+   const first=i===-1,prefix=first?'src':'p'+i;
+   const node=el('div','panedit');node.dataset.group=prefix;
+   const top=el('div','panline');
+   const badge=el('strong','badge',first?t('原','R'):letter(i));top.append(badge);
+   const shape=select(prefix+'-kind',['round','rect','ring'].map(k=>[k,kind(k)]),p.kind,k=>{
+     if(k==='ring'&&Batter.num(p.b)>=Batter.num(p.a))p.b='';
+     p.kind=k;editors();change();
+   });
+   shape.setAttribute('aria-label',badge.textContent+t(' 模具形状',' shape'));
+   const measure=select(prefix+'-unit',[['in',t('英寸','in')],['cm',t('厘米','cm')]],p.unit,v=>{
+     for(const k of ['a','b']){
+       const val=Batter.num(p[k]);
+       if(Number.isFinite(val))p[k]=String(val*(v==='cm'?2.54:1/2.54));
+     }
+     p.unit=v;editors();change();
+   });
+   measure.setAttribute('aria-label',badge.textContent+t(' 尺寸单位',' units'));
+   top.append(shape,measure);
+   if(!first&&targets.length>1){
+     const remove=btn('×',()=>{targets.splice(i,1);editors();change()},'mini remove');
+     remove.setAttribute('aria-label',t('移除模具 ','Remove pan ')+letter(i));top.append(remove);
+   }
+   const nums=el('div','dims'+(p.kind==='round'?' single':''));
+   const addField=(label,k)=>{
+     const inp=el('input');inp.id=prefix+'-'+k;inp.autocomplete='off';
+     inp.inputMode=k==='n'?'numeric':'decimal';
+     const raw=p[k],num=Batter.num(raw);
+     inp.value=k==='n'||!Number.isFinite(num)?raw:fixed(num,4);
+     inp.setAttribute('aria-label',badge.textContent+' '+label);
+     inp.oninput=()=>{p[k]=inp.value;change()};
+     nums.append(field(label,inp));
+   };
+   addField(p.kind==='round'?t('直径','Diameter'):p.kind==='rect'?t('长','Length'):t('外圈直径','Outer Ø'),'a');
+   if(p.kind!=='round')addField(p.kind==='ring'?t('中空直径','Hole Ø'):t('宽','Width'),'b');
+   addField(t('数量','Count'),'n');
+   node.append(top,nums);
+   return node;
+ }
+ function editors(){
+   $('from').replaceChildren(panEditor(source,-1));
+   $('to').replaceChildren(...targets.map(panEditor));
+   $('add').disabled=targets.length>=6;
+   $('original').hidden=$('form').hidden=mode!=='recipe';
+   $('netbox').hidden=mode!=='mix';
+   for(const m of ['recipe','mix'])$(m).setAttribute('aria-pressed',String(mode===m));
+ }
+ function change(){
+   isSample=false;checks.clear();session=null;render();
+ }
+ function demo(){
+   source=round(8);targets=[round(6),round(4)];mode='recipe';$('grams').value='650';$list.value=sample();
+   session=null;isSample=true;checks.clear();editors();render();
+ }
+ function getPlan(){
+   function check(x,label,id){
+     try{Batter.area(x);Batter.whole(x.n,24,'count')}
+     catch(e){
+       const wrap=document.querySelector('[data-group="'+id+'"]');wrap.classList.add('invalid');
+       e.where=label;throw e;
+     }
+   }
+   if(mode==='recipe')check(source,t('原配方','Original'),'src');
+   targets.forEach((p,i)=>check(p,t('模具 ','Pan ')+letter(i),'p'+i));
+   return Batter.plan({mode,source,targets,grams:$('grams').value,list:$list.value});
+ }
+ function stat(name,value,suffix){
+   const block=el('div','stat');
+   block.append(el('span','',name),el('strong','',value));
+   if(suffix)block.lastChild.append(el('small','',suffix));return block;
+ }
+ function picture(group,largest){
+   const p=group.pan,w=Batter.dimension(p.a,p.unit),h=p.kind==='rect'?Batter.dimension(p.b,p.unit):w;
+   const scale=114/largest,rx=w*scale/2,ry=h*scale/2;
+   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('viewBox','0 0 136 136');svg.setAttribute('aria-hidden','true');
+   const shape=(name,attrs)=>{
+     const a=document.createElementNS(svg.namespaceURI,name);
+     for(const [key,v] of Object.entries(attrs))a.setAttribute(key,v);
+     svg.append(a);
+   };
+   const pal=[['#f7c773','#95501d'],['#a9d2b7','#30634b'],['#ffb094','#9b4f41'],['#c6c4ed','#5c5780'],['#b9dce7','#355b70'],['#e6d78a','#726724']][group.index];
+   const ink=pal[1],color=pal[0];
+   if(p.kind==='rect'){
+     for(const d of [4,0])shape('rect',{x:68-rx-d,y:68-ry-d,width:2*rx+2*d,height:2*ry+2*d,rx:d+2,fill:d?'#fffaf0':color,stroke:ink,'stroke-width':1.6});
+     if(rx>11&&ry>11)shape('path',{d:'M'+(76-rx)+' '+(61+ry)+'V'+(76-ry)+'H'+(60+rx),stroke:'#fff9e8','stroke-width':3.2,fill:'none','stroke-linecap':'round'});
+   }else{
+     for(const d of [4,0])shape('circle',{cx:68,cy:68,r:rx+d,fill:d?'#fffaf0':color,stroke:ink,'stroke-width':1.6});
+     const inner=p.kind==='ring'?Batter.dimension(p.b,p.unit)*scale/2:0;
+     if(rx-inner>14){
+       const r=rx-7;
+       shape('path',{d:'M'+(68-r)+' 68A'+r+' '+r+' 0 0 1 68 '+(68-r),stroke:'#fff9e5','stroke-width':3.7,fill:'none','stroke-linecap':'round'});
+       for(const [x,y] of [[.64,.26],[.32,.6],[.5,.48]])if(r*.57>inner+3)shape('circle',{cx:68+x*r,cy:68+y*r,r:1.7,fill:ink,opacity:.52});
+     }
+     if(inner)shape('circle',{cx:68,cy:68,r:inner,fill:'#fffaf2',stroke:ink,'stroke-width':1.6});
+   }
+   return svg;
+ }
+
+ function groupCaption(q){
+   return letter(q.index)+' · '+describe(q.pan)+(q.count===1?'':' × '+q.count);
+ }
+ function portions(q){
+   const map=new Map();
+   for(const x of q.portions)map.set(x,(map.get(x)||0)+1);
+   return [...map.entries()].map(([x,n])=>g(x)+(n>1?' × '+n:'')).join(' + ');
+ }
+ function checklist(){
+   $('ingredients').hidden=mode!=='recipe';$('checklist').replaceChildren();
+   if(mode!=='recipe')return;
+   const update=()=>{
+     $('uncheck').disabled=!checks.size;
+     $('uncheck').textContent=checks.size+' / '+plan.recipe.length+'  '+t('清除勾选','Reset checks');
+   };
+   plan.recipe.forEach((x,i)=>{
+     const row=el('label','tr ing'),name=el('span','ingredient'),tick=el('input');
+     tick.type='checkbox';tick.checked=checks.has(i);
+     tick.onchange=()=>{if(tick.checked)checks.add(i);else checks.delete(i);update()};
+     name.append(tick,el('span','',x.name));row.append(name,el('span','',g(x.grams)),el('b','',g(x.scaled)));$('checklist').append(row);
+   });update();
+ }
+ const weighed=()=>session?Batter.pour(plan,session.net,session.done):null;
+ const panLabel=(p,i)=>p.pans[i].id+' · '+describe(p.groups[p.pans[i].group].pan);
+ function updateGuide(){
+   const w=weighed(),record=$('record');
+   $('cta').textContent=!w?t('逐模称重','Start pouring'):w.next.length?t('继续分装','Continue pouring'):t('查看实称记录','Review pours');
+   $('stepHint').textContent=w?t('已分装 '+w.done.length+' / '+w.all.length+' 个，余 '+g(w.left)+'。改动输入会清空进度。',w.done.length+' / '+w.all.length+' filled, '+g(w.left)+' left. Changing inputs clears progress.'):t('拌好后填实称净重。每倒完一模，按余量调整下一份。','Enter the net weight. Each actual pour updates the next target.');
+   record.hidden=!w;record.replaceChildren();
+   if(w){
+     record.append(el('h3','',t('实称净重 ','Net weight ')+g(w.total)));
+     for(let i=0;i<w.all.length;i++){
+       const r=el('div','recordRow line');
+       r.append(el('span','',panLabel(plan,i)),el('b','',status(i,w)+' '+g(w.all[i])));record.append(r);
+     }
+   }
+ }
+ const status=(i,w)=>i<w.done.length?t('已倒','Poured'):t('待倒','Target');
+ function render(){
+   document.querySelectorAll('.invalid').forEach(x=>x.classList.remove('invalid'));
+   $('sample').hidden=!isSample;
+   try{plan=getPlan()}
+   catch(e){
+     plan=null;const msg=(e.where?e.where+' · ':'')+error(e);
+     $('warning').textContent=msg;$('empty').textContent=msg;
+     $('warning').hidden=$('empty').hidden=false;$('active').hidden=true;
+     $('print').disabled=$('text').disabled=true;return;
+   }
+   $('warning').hidden=$('empty').hidden=true;$('active').hidden=false;
+   $('print').disabled=$('text').disabled=false;
+   const s=$('stats');s.replaceChildren(stat(plan.source?t('预计面糊','Est. batter'):t('实称净重','Net batter'),total(plan.grams),'g'));
+   if(plan.source)s.append(stat(t('配方倍率','Multiplier'),factor(plan.factor)));
+   s.append(stat(t('模具总数','Pans'),plan.pans.length));
+   $('basis').textContent=plan.source?t('原方 ','Original ')+full(plan.source.pan)+'  ·  '+g(plan.original):t('按每只模具的底面积分配，合计等于净重。','Divided by pan area. The portions add up to your net weight.');
+   const max=Math.max(...targets.map(p=>Math.max(Batter.dimension(p.a,p.unit),p.kind==='rect'?Batter.dimension(p.b,p.unit):0)));
+   const board=$('diagram');board.replaceChildren();board.dataset.count=String(targets.length);
+   for(const group of plan.groups){
+     const card=el('div','portion'),pic=picture(group,max);
+     card.append(el('span','caption',groupCaption(group)),pic,el('b','share',portions(group)));
+     if(group.count>1)card.append(el('small','',t('小计 ','Subtotal ')+g(group.grams)));
+     board.append(card);
+   }
+   checklist();updateGuide();
+ }
+ function weightInput(value,caption){
+   const label=el('label','field weight'),amount=el('span','unitfield'),input=el('input');
+   input.id='actual';input.value=value;input.inputMode='numeric';input.autocomplete='off';
+   input.onfocus=()=>input.select();
+   input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('advance').click()}};
+   input.oninput=()=>{$('stepError').hidden=true};
+   amount.append(input,el('b','','g'));label.append(el('span','',caption),amount);return label;
+ }
+ function reportErr(e){
+   $('stepError').textContent=error(e);$('stepError').hidden=false;
+   if($('actual')){$('actual').focus();$('actual').select()}
+ }
+ function showStep(){
+   const w=weighed(),foot=$('foot');step.replaceChildren();foot.replaceChildren();$('stepError').hidden=true;
+   $('stepTitle').textContent=t('逐模称重','Pour by weight');
+   function advance(label,fn){
+     const b=btn(label,fn,'solid');b.id='advance';step.append(b);
+   }
+   if(!w){
+     step.append(el('p','note',t('称出整盆面糊净重，扣掉容器。可直接修改下方估算值，原配方用量保持不变。','Enter the actual weight without the bowl. This adjusts the split only.')),
+       weightInput(plan.grams,t('面糊净重','Net batter weight')));
+     advance(t('开始分装','Start'),()=>{
+       try{const net=Batter.whole($('actual').value);Batter.pour(plan,net,[]);
+         session={net,done:[]};updateGuide();showStep();
+       }catch(e){reportErr(e)}
+     });
+   }else{
+     const i=w.done.length;
+     const progress=el('div','progress');
+     for(let j=0;j<w.all.length;j++)progress.append(el('i',j<i?'filled':j===i?'current':''));
+     step.append(progress);
+     if(w.next.length){
+       step.append(el('p','kicker',t('第 '+(i+1)+' / '+w.all.length+' 模','Pan '+(i+1)+' of '+w.all.length)+'  ·  '+t('剩余 ','Left ')+g(w.left)));
+       step.append(el('h3','',panLabel(plan,i)));
+       const value=el('div','bigweight',total(w.next[0]));value.id='suggested';value.append(el('small','',' g'));step.append(value);
+       step.append(weightInput(w.next[0],t('这一模实际倒入','Actual amount in this pan')));
+       if(w.next.length===1)step.append(el('p','fine',t('最后一模分完余量。如有损耗，可返回修改净重或上一步。','Use the remaining batter. If the weight differs, revise the net weight or undo a pour.')));
+       advance(w.next.length===1?t('确认并完成','Finish'):t('确认，下一模','Confirm and continue'),()=>{
+         try{
+           const done=[...w.done,Batter.whole($('actual').value,100000,'amount')];Batter.pour(plan,w.total,done);
+           session.done=done;updateGuide();showStep();
+         }catch(e){reportErr(e)}
+       });
+     }else{
+       step.append(el('h3','doneTitle',t('分装完成','All poured')),el('p','kicker',t('共 ','Total ')+g(w.total)));
+       step.append($('record').cloneNode(true));step.lastChild.removeAttribute('id');
+       advance(t('下载实称记录 TXT','Save record TXT'),savePlan);
+     }
+     const undo=btn(w.done.length?t('撤销上一模','Undo last pour'):t('修改净重','Edit weight'),()=>{
+       if(w.done.length)session.done.pop();else session=null;
+       updateGuide();showStep();
+       if(!session)$('actual').value=w.total;
+     },'link');undo.id='undo';foot.append(undo);
+     if(i>0){
+       const again=btn(t('重新分装','Restart'),()=>{
+         if(!confirm(t('清空实称记录，重新分装？','Clear all pours and restart?')))return;
+         session=null;updateGuide();showStep();$('actual').value=w.total;
+       },'link');again.id='again';foot.append(again);
+     }
+   }
+   if(!dlg.open)dlg.showModal();
+   dlg.scrollTop=0;
+ }
+ function save(blob,name){
+   const u=URL.createObjectURL(blob),a=el('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);
+ }
+ function savePlan(){
+   if(!plan)return;
+   const lines=[t('分糊秤 · 分装单','Batter Split · Pour plan')+(isSample?t(' · 虚构示例',' · Demo'):''),''];
+   if(plan.source){
+     lines.push(t('原配方 ','Original ')+full(plan.source.pan)+' · '+g(plan.original),t('配方倍率 ','Multiplier ')+factor(plan.factor),
+       t('预计面糊 ','Estimated batter ')+g(plan.grams),'',t('称料清单（原方 → 这次用量）','Ingredients (before → now)'));
+     plan.recipe.forEach((x,i)=>lines.push((checks.has(i)?'[x] ':'[ ] ')+x.name+'   '+g(x.grams)+' → '+g(x.scaled)));
+   }else lines.push(t('面糊净重 ','Net weight ')+g(plan.grams));
+   lines.push('',t('模具与预计分量','Pans and planned weights'));
+   plan.groups.forEach(q=>lines.push(letter(q.index)+'  '+full(q.pan)+'   '+portions(q)));
+   const w=weighed();
+   if(w){
+     lines.push('',t('实称净重 ','Measured net weight ')+g(w.total)+' · '+t('余 ','Remaining ')+g(w.left));
+     w.all.forEach((v,i)=>lines.push(panLabel(plan,i)+'   '+status(i,w)+' '+g(v)));
+   }
+   lines.push('',$('limits').textContent,'');
+   save(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),'batter-split.txt');
+ }
+ $('offline').onclick=()=>save(new Blob([markup],{type:'text/html;charset=utf-8'}),'batter-split.html');
+ $('lang').onclick=()=>{location.hash=en?'zh':'en'};
+ $('jump').onclick=e=>{e.preventDefault();$('out').scrollIntoView({block:'start'})};
+ window.addEventListener('hashchange',()=>{
+   if(dlg.open)dlg.close();
+   const wasDemo=$list.value===sample();
+   en=location.hash==='#en';if(wasDemo)$list.value=sample();
+   localize();editors();render();
+ });
+ $('start').onclick=()=>{if(plan)showStep()};
+ $('close').onclick=()=>dlg.close();
+ $('text').onclick=savePlan;$('print').onclick=()=>{if(plan)window.print()};
+ $('uncheck').onclick=()=>{checks.clear();checklist()};
+ $('grams').oninput=$list.oninput=change;
+ $('clear').onclick=()=>{$list.value='';change();$list.focus()};
+ $('add').onclick=()=>{
+   if(targets.length>=6)return;
+   targets.push({...targets.at(-1),n:'1'});editors();change();
+   const x=$('p'+(targets.length-1)+'-a');x.focus();x.select();
+ };
+ for(const m of ['recipe','mix'])$(m).onclick=()=>{
+   if(m===mode)return;
+   if(session&&!confirm(t('切换模式会清空实称记录，继续吗？','Switch modes and clear poured amounts?')))return;
+   if(m==='mix'&&plan)$('grams').value=plan.grams;
+   mode=m;editors();change();
+ };
+ $('reset').onclick=()=>{if((isSample&&!session&&!checks.size)||confirm(t('恢复虚构示例并清空当前输入和进度？','Restore the demo and clear your entries and progress?')))demo()};
+ localize();demo();
+})();
+</script>
+</body></html>

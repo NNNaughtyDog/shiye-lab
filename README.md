@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[分糊秤](https://nnnaughtydog.github.io/shiye-lab/batter/)**　换模具时按底面积换算整份配方。填面糊净重，看每模分几克。多倒或少倒后，自动重算剩下的份量。
+
 - **[按号找片](https://nnnaughtydog.github.io/shiye-lab/selects/)**　粘贴片号或 JPG 文件名，在本机找出原片。重号看目录或预览再选，下载 RAW 原片包和缺片清单。
 
 - **[夹几品](https://nnnaughtydog.github.io/shiye-lab/capo/)**　输入原调和弦，按熟悉的指法推荐变调夹位置。对照实际响音和手上按法，试听或下载练习卡。
@@ -25,6 +27,14 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 一个八英寸的配方，换成六英寸和四英寸各一模
+
+打开[分糊秤](https://nnnaughtydog.github.io/shiye-lab/batter/)，用虚构示例试试。原来 8 英寸圆模用 800 克面糊。想让 6 英寸和 4 英寸两只圆模的入模厚度保持不变，配方乘以 0.8125，预计用 650 克，分别倒 450 克和 200 克。
+
+点「逐模称重」，假设拌好后实称净重 637 克，第一模目标变成 441 克。如果实际倒入 443 克，第二模就分 194 克。可撤销上一步，下载含实称记录的 TXT 或打印。只想分装现有面糊时，选「已有面糊」直接填整克净重。
+
+按直壁模具内侧的底面积比例估算，支持圆模、方模和中空圆模。每组可用英寸或厘米，最多 6 组目标尺寸、共 24 个目标模具。每行一项原料，支持克与千克，最多 36 项。只计算同一种面糊，模具容量和膨胀空间请另行核对，不推算时间、温度或成品高度。刷新清空数据，可[下载独立 HTML](https://nnnaughtydog.github.io/shiye-lab/batter/index.html) 离线使用。
 
 ## 客户回了一串片号，怎样取出对应的 RAW 原片？
 
@@ -99,6 +109,8 @@
 欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实名单、班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Batter Split](https://nnnaughtydog.github.io/shiye-lab/batter/#en) scales cake ingredients by pan area and divides batter between up to 24 pans. Mix round, rectangular and ring pans in inches or centimetres. Enter the measured net weight and record each pour to adjust the remaining portions. Designed for straight sides and equal batter depth. Check capacity separately. Print or save the plan and actual weights as text.
 
 [Proof Picker](https://nnnaughtydog.github.io/shiye-lab/selects/#en) matches client picks against local photos. Paste trailing file numbers or JPEG names and filter for RAW originals. Choose between cameras with the same numbers, export missing picks or save the matched files as ZIPs. One batch holds up to 500 files and 200 MiB. The originals retain their metadata. No upload or sign-in.
 
