@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>库存对表 · 按货号、库位比对两份库存 | 拾页工坊</title>
+<meta name="description" content="粘贴两张库存表，在本机按货号和库位汇总重复行。逐项核对盘盈盘亏，定位原始行，导出差异 CSV 或打印复点单。Compare two inventory sheets by SKU and location, offline.">
+<link rel="canonical" href="https://nnnaughtydog.github.io/shiye-lab/stock/">
+<style>:root{--bg:#f4f6f2;--fg:#173638;--green:#135c52;--edge:#d8e1db;--dim:#526c69;--red:#aa4026;--pale:#ecf4f0;background:var(--bg);color:var(--fg);font:16px/1.5 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}[hidden],#printview{display:none!important}
+button,textarea,select,input{font:inherit;color:inherit;background:#fff;border:1px solid #cdd9d2;border-radius:8px;min-width:0;font-size:14px;padding:8px 12px;line-height:1.45}
+button,summary,select,input[type=checkbox]{cursor:pointer;touch-action:manipulation}
+button{font-weight:600;min-height:38px}
+button:hover:not(:disabled),select:hover{border-color:#508278}
+button.primary,button[aria-pressed=true]{background:var(--fg);color:white;border-color:var(--fg)}
+button.primary:hover:not(:disabled),button[aria-pressed=true]:hover{background:#275d56}
+button:disabled{opacity:.45;cursor:default}
+a{text-decoration:none;color:inherit}
+a:hover,button.link:hover:not(:disabled){text-decoration:underline}
+button.link{background:none;border:none;color:var(--green);padding:4px 0;min-height:32px}
+:focus-visible{outline:3px solid #e88a45;outline-offset:2px}
+.wrap{width:min(92%,1090px);margin:auto}
+.flex,.brand,.controls,.segment,.title,#filters,.row,.id,#pages,.trace{display:flex;align-items:center;gap:12px;min-width:0}
+.flex{justify-content:space-between}
+header{height:66px;border-bottom:1px solid var(--edge)}.brand{gap:10px;font-size:19px}header .controls{gap:22px}#lang{border-radius:22px;background:transparent;font-size:13px;min-height:33px;padding:5px 14px}
+.hero{padding:25px 4px 23px}.hero p,.fine,.sub,small,#help p,footer,label>span,.metric span,#explain{color:var(--dim)}
+h1{font-size:clamp(35px,4vw,48px);letter-spacing:-.045em;line-height:1.25;margin-bottom:8px}
+.art{width:23%;margin-right:3%;flex:none}
+.setup{padding-bottom:14px}
+.mode>span{font-size:14px;font-weight:600}
+.segment{background:#e2e9e2;border-radius:10px;gap:0;padding:4px}
+.segment button{background:none;border:0;padding:8px 18px}
+.segment button[aria-pressed=true]{background:#174f46}
+#inputs{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panel,#output{min-width:0;border:1px solid var(--edge);background:white;border-radius:16px;padding:16px 20px 19px;box-shadow:0 3px 5px #15353503}
+.title{gap:10px;font-size:17px;font-weight:650}
+.mark{display:grid;place-items:center;background:#d7eee5;border-radius:7px;width:28px;height:28px;font:700 16px "Segoe UI",sans-serif;color:#19564b}
+.panel:nth-child(2) .mark{background:#ffebc8;color:#804612}
+.sub{font-size:13px;margin-right:auto}
+textarea{display:block;resize:vertical;width:100%;height:157px;min-height:80px;margin:11px 0 13px;font:15px/1.48 Consolas,"Microsoft YaHei",monospace;tab-size:12;background:#f9fbf9;padding:10px 13px;overflow:auto;white-space:pre}
+.fields{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}
+.fields label{min-width:0}
+label>span{display:block;font-size:13px;margin-bottom:5px}select{width:100%;padding-inline:8px;text-overflow:ellipsis}
+.fine,.sub{font-size:13px;line-height:1.6}
+#explain{margin:10px 4px 15px}
+#problem{padding:14px 20px;color:#86351d;background:#fff0dc;border:1px solid #f3cb99;border-radius:12px;white-space:pre-line;font-size:14px}
+#output{padding:22px 25px}
+h2{font-size:22px;letter-spacing:-.03em}
+.heading{justify-content:flex-start}.heading .controls{margin-left:auto;gap:8px}
+.demo{font-size:12px;background:#f9edd8;color:#844817;padding:3px 8px;border-radius:5px;font-weight:bold}
+#metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 10px}
+.metric{padding:13px 18px;border-radius:10px;min-width:0;background:#f2f6f5}
+.metric span{display:block;font-size:13px;margin-bottom:2px}
+.metric strong{font-size:clamp(22px,2.4vw,32px);overflow-wrap:anywhere;line-height:1.25;letter-spacing:-.035em}
+.metric.short{background:#ffefe7;color:var(--red)}.metric.over{background:#e2f3eb;color:var(--green)}
+#message{font-size:14px;margin:10px 1px 18px;color:#355954}
+#filters{gap:6px;flex-wrap:wrap}
+#filters button{border-radius:8px;font-size:13px;padding:7px 12px;min-height:35px}
+#search{max-width:240px;width:26%}
+#statusline{margin:8px 1px 6px}#unchecked{font-size:13px}
+#results{scroll-margin-top:10px}
+.cells{display:grid;grid-template-columns:minmax(0,1.55fr) repeat(3,minmax(0,1fr)) minmax(0,.9fr);align-items:center;gap:12px;min-width:0;text-align:right;font-size:15px;padding:12px 8px}
+.cells>*{min-width:0;overflow-wrap:anywhere}
+.cols{padding-right:51px;background:#f3f6f5;font-size:13px;color:var(--dim);border-radius:8px}
+.cols span:first-child{text-align:left;padding-left:19px}
+.row{gap:13px;border-bottom:1px solid #e4ebe7;padding-right:12px}
+.row:has(:checked){background:#eef6ef}
+.item{flex:1;min-width:0}
+summary.cells{list-style:none}
+summary.cells::-webkit-details-marker{display:none}
+.id{gap:8px;flex-wrap:wrap;text-align:left}
+.id:before{content:"›";font-size:21px;color:#47746b;line-height:1;flex:none;width:10px}
+.item[open] .id:before{transform:rotate(90deg)}
+.id b{overflow-wrap:anywhere;max-width:100%}
+.id small{font-size:13px;font-weight:600;background:#eef1ea;color:#48655c;padding:2px 7px;border-radius:5px;max-width:100%}
+.tag{font-size:13px;line-height:1.3}.over .delta,.over .tag{color:var(--green)}.short .delta,.short .tag,.blank .tag{color:var(--red)}
+.row input{width:18px;height:18px;margin:0;accent-color:var(--green);flex:none}
+.trace{font-size:13px;align-items:flex-start;line-height:1.7;padding:1px 6px 6px 27px;color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere}
+.trace b{flex:none;color:var(--fg)}
+.trace:last-child{padding-bottom:12px}
+#pages{justify-content:center;padding-top:12px;font-size:14px}#pages:empty{padding:0}
+#exporttip{margin-top:13px}.none{padding:24px;text-align:center;color:var(--dim)}
+#help{padding:18px 4px;font-size:14px}
+#help summary{width:fit-content;font-weight:600}
+#help p{margin:9px 0}
+footer.wrap{border-top:1px solid var(--edge);padding:20px 0 26px;font-size:13px;margin-top:8px}
+@media(max-width:890px){
+ .wrap{width:94%}.panel,#output{padding:14px}#inputs{gap:11px}
+ #filters button{padding-inline:8px}#search{width:23%}
+ textarea{tab-size:10}select{padding-inline:4px}.fields{gap:6px}
+ .metric{padding:12px}
+}
+@media(max-width:750px){
+ .wrap{width:min(92%,585px)}
+ #inputs{grid-template-columns:1fr}
+ .hero p{font-size:14px}.hero{padding:19px 0}
+ .art{width:25%;margin:0}
+ .setup,.filters{align-items:stretch;flex-direction:column;gap:10px}
+ .setup>.controls{justify-content:space-between}
+ textarea{height:135px;margin:8px 0;tab-size:10;font-size:15px}
+ #search{width:100%;max-width:none;font-size:16px}
+ .cells{font-size:14px;gap:7px;padding:11px 4px}
+ .cols{padding-right:40px;font-size:12px}.cols span:first-child{padding:0}
+ .row{gap:10px;padding-right:8px}.id{gap:5px}.id:before{display:none}
+ .id b:before{content:"› ";color:#4c776c}
+ .item[open] .id b:before{content:"⌄ "}
+ .tag{font-size:12px}
+ .trace{padding-left:4px}
+ #metrics{gap:7px}.metric{padding:10px}
+ .fields select{font-size:15px}
+ .heading{gap:8px}h2{font-size:19px}
+}
+@media(max-width:510px){
+ header{height:60px}.brand{gap:7px;font-size:16px}.brand svg{width:26px}
+ header .controls{gap:10px}#lang{padding:5px 9px}#offline{font-size:13px}
+ .hero{position:relative}.art{position:absolute;right:0;top:9px;width:30%;max-width:125px}
+ h1{font-size:30px;margin-bottom:13px}
+ .mode>span{display:none}.segment{width:100%}.segment button{flex:1;padding:7px 2px}
+ #metrics{grid-template-columns:1fr 1fr}.metric{padding:10px 12px}
+ .metric strong{font-size:23px}
+ #filters{gap:5px}#filters button{padding:6px 8px;font-size:12px}
+ #output,.panel{padding:13px}
+ .heading .controls button{font-size:13px;padding:7px 9px}
+ .heading .controls{gap:5px}
+ .cells{grid-template-columns:minmax(0,1.25fr) repeat(3,minmax(0,1fr));font-size:13px;gap:4px}
+ .id{grid-row:1/3;display:block}.id b,.id small{display:block;width:fit-content}
+ .id small{margin-top:4px;font-size:12px}
+ .tag{grid-column:2/5;line-height:1.25}
+ .cols span:last-child{display:none}
+ .cols{font-size:12px}.row{gap:7px}.demo{font-size:11px;padding:3px 5px}
+ [lang=en] .heading{flex-wrap:wrap}
+ .title{font-size:16px;gap:7px}
+ .panel .flex{gap:9px}
+ .fields select{font-size:14px}
+ footer.wrap{font-size:12px}
+}
+@media print{
+ @page{size:A4;margin:12mm}
+ body,:root{color:black;background:white;font-size:10pt}
+ body:has(#printview)>:not(#printview){display:none!important}
+ #printview{display:block!important}
+ #printview p{margin:7px 0}
+ table{border-collapse:collapse;width:100%;table-layout:fixed}
+ th,td{border:1px solid #aaa;padding:5px;overflow-wrap:anywhere;text-align:left}
+ tr{break-inside:avoid}
+}
+</style></head><body>
+<header class="wrap flex">
+<a class="brand" href="https://nnnaughtydog.github.io/shiye-lab/"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#192f30"/><path d="M8 7h11l5 5v12H8z" fill="#fffdf5" transform="rotate(10 16 16)"/><path d="M6 13h8l2.5 2.5H27L24 26H5z" fill="#fd8550"/></svg><b data-en="Shiye Lab">拾页工坊</b></a>
+<div class="controls"><button class="link" id="offline" data-en="Save offline ↓">下载离线版 ↓</button><button id="lang" data-en="中文">English</button></div>
+</header>
+<main class="wrap">
+<div class="hero flex">
+ <div><h1 data-en="Stock Check">库存对表</h1><p data-en="Paste both sheets with headers. Find shortages and overages, even when totals agree.">粘贴两张带表头的库存表。即使总数相等，也能找出哪一格少了货。</p></div>
+ <svg class="art" viewBox="0 0 265 104" fill="none" aria-hidden="true">
+ <g stroke="#193f40" stroke-width="2.4" stroke-linejoin="round">
+ <path d="m15 83 51-20 178 16-47 19z" fill="#e2eae2" stroke="none"/>
+ <path d="M31 79h180M31 10v82m177-82v82M32 44h176" stroke-width="5"/>
+ <path d="M44 16h59v25H44zM112 16h37v25h-37z" fill="#f6c37c"/>
+ <path d="M80 51h65v25H80zM157 51h38v25h-38zM159 16h36v25h-36z" fill="#82c5ba"/>
+ <path d="M43 51h29v25H43z" fill="#f8bd62"/>
+ <path d="M64 20h19M126 20h11M104 55h16M170 55h10" stroke-width="5" stroke="#fdf5e2"/>
+ <g fill="#163737" stroke="none" font-size="13" font-weight="bold" font-family="Segoe UI,sans-serif"><text x="65" y="36">A1</text><text x="104" y="71">B2</text></g>
+ <circle cx="199" cy="45" r="27" fill="#ffffff" fill-opacity=".5" stroke-width="5"/><path d="m219 64 24 24" stroke-width="11" stroke-linecap="round"/>
+ <path d="m187 46 8 8 14-18" stroke-width="5" stroke-linecap="round"/>
+ </g></svg>
+</div>
+<div class="flex setup">
+ <div class="controls mode"><span data-en="Group by">按什么核对</span><div class="segment"><button id="code" data-en="SKU">货号</button><button id="bin" data-en="SKU + location">货号＋库位</button></div></div>
+ <div class="controls"><button class="link" id="demo" data-en="Load demo">载入示例</button><button id="empty" data-en="Clear both">清空两表</button></div>
+</div>
+<div id="inputs"></div>
+<div class="fine" id="explain"></div>
+<div id="problem" role="alert" hidden></div>
+<section id="output">
+ <div class="flex heading"><h2 data-en="Recount list">复点单</h2><span class="demo" id="sample" data-en="Demo">虚构示例</span>
+ <div class="controls"><button id="paper" data-en="Print">打印</button><button id="csv" class="primary" data-en="Export CSV ↓">导出 CSV ↓</button></div></div>
+ <div id="metrics" aria-live="polite"></div>
+ <p id="message"></p>
+ <div class="flex filters"><div id="filters"></div><input id="search" type="search" autocomplete="off"></div>
+ <div class="flex" id="statusline"><small id="counter"></small><button class="link" id="unchecked" data-en="Uncheck all">清除勾选</button></div>
+ <div id="results"></div><div id="pages"></div>
+ <p class="fine" id="exporttip" data-en="CSV and print include all filtered rows. Import SKU and location as text to keep leading zeros. A blank quantity means that side has no row.">导出和打印含当前筛选的全部页。导入 CSV 时把货号、库位设为文本以保留前导零。数量留空表示该表无此项。</p>
+</section>
+<details id="help"><summary data-en="Matching, files and privacy">核对方式与文件要求</summary>
+ <p data-en="Use the same counting unit. Match exact, case-sensitive text after trimming outer spaces. 001 and 1 stay separate. To compare by location, batch or variant, choose the corresponding column on both sides.">请统一计量单位。货号和库位去掉首尾空格，区分大小写，001 和 1 分开处理。需要按批次或规格比较时，两边的库位栏可同时指定对应的列。</p>
+ <p data-en="Every row counts. Duplicate keys add up. Missing rows count as zero for the difference and stay flagged even when the other value is zero. Open a row to see source line numbers, including the header.">每条记录都计入。同一键的数量相加。单边缺行按零计算差值，即使另一边为零也单独提示。点开结果查看原表行号，表头也占一行。</p>
+ <p data-en="Paste a spreadsheet range with its header, or open a UTF-8 CSV, TSV or TXT file. Use tabs, commas or semicolons. Each side allows 3 MiB, 12,000 data rows and 80 columns. Use 0–10,000,000 per row, with at most 3 decimal places and no thousands separators.">从表格复制带表头的范围，或读取 UTF-8 CSV、TSV、TXT。支持制表符、英文逗号或分号。每表最多 3 MiB、12,000 行数据、80 列。数量为 0 至 1000 万，最多三位小数，不带千位分隔符。</p>
+ <p data-en="Changing inputs, mappings or grouping resets checks. This tool never writes to your inventory. CSV uses an apostrophe before formula-like identifiers. Check the exported rows before sharing.">改动数据、列或核对方式会清除勾选。工具不回写库存。CSV 对可能触发公式的货号或库位加单引号，分享前请检查导出内容。</p>
+</details>
+</main>
+<footer class="wrap flex"><span data-en="On this device only. Reload to clear.">在本机处理，刷新清空。</span><a rel="noopener noreferrer" href="https://github.com/NNNaughtyDog/shiye-lab/issues" data-en="Feedback ↗">问题反馈 ↗</a></footer>
+<script>'use strict';
+const Stock=(()=>{
+ const limit=12000,maxBytes=3*1024*1024;
+ function bad(code,line=0){throw Object.assign(Error(code),{line})}
+ function table(text){
+   if(typeof text!=='string'||text.length>maxBytes||new TextEncoder().encode(text).length>maxBytes)bad('size');
+   const s=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+   if(!s.trim())bad('empty');
+   if(/[\0\u202a-\u202e\u2066-\u2069]/.test(s))bad('controls');
+   const first=s.split('\n').find(row=>row.trim()).replace(/"(?:[^"]|"")*"/g,'');
+   const sep=first.includes('\t')?'\t':first.includes(',')?',':first.includes(';')?';':'';
+   if(!sep)bad('format');
+   const rows=[];let cells=[],cell='',mode=0,physical=1,line=1;
+   function commit(){
+     cells.push(cell.trim());cell='';mode=0;
+     if(cells.length>80)bad('columns',line);
+   }
+   for(let i=0;i<=s.length;i++){
+     const ch=i===s.length?'\n':s[i];
+     if(mode===1){
+       if(i===s.length)bad('quote',line);
+       if(ch==='"'){if(s[i+1]==='"'){cell+='"';i++}else mode=2}
+       else{cell+=ch;if(ch==='\n')physical++}
+       continue;
+     }
+     if(ch===sep||ch==='\n'){
+       commit();
+       if(ch==='\n'){
+         if(cells.some(Boolean)){
+           if(rows.length&&cells.length!==rows[0].data.length)bad('width',line);
+           rows.push({line,data:cells});if(rows.length>limit+1)bad('limit');
+         }
+         cells=[];physical++;line=physical;
+       }
+     }else if(mode===2){if(ch!==' ')bad('quote',line)}
+     else if(ch==='"'){if(cell)bad('quote',line);mode=1}
+     else cell+=ch;
+   }
+   if(rows.length<2)bad('empty');
+   const head=rows.shift().data;
+   return {head,rows};
+ }
+ function guess(head){
+   const find=names=>head.findIndex(v=>names.includes(v.toLowerCase().replace(/\s|_|-/g,'')));
+   return {code:find(['sku','sku号','货号','商品编码','物料号','商品编号','产品编号','物料编码','条码','编号','编码','item','itemid','itemcode','productcode','code','part#','partnumber','barcode','品号']),
+     qty:find(['数量','库存','账面','账面数','账面数量','实盘','盘点数','实盘数量','库存数量','库存数','盘点数量','实盘数','件数','qty','count','quantity','stock','physical','expected','counted','onhand']),
+     bin:find(['库位','货位','位置','仓位','货架','库位号','批次','批号','规格','bin','location','lot','lotno','lotnumber','variant','batch'])};
+ }
+ function amount(s,line){
+   if(!/^\d{1,12}(?:\.\d{1,3})?$/.test(s))bad('number',line);
+   const [w,d='']=s.split('.'),q=Number(w)*1000+Number(d.padEnd(3,'0'));
+   if(q>10000000000)bad('number',line);
+   return q;
+ }
+ function label(s,line){
+   if(!s||s.length>100||/[\x00-\x1f\x7f]/.test(s))bad('key',line);
+   return s;
+ }
+ function aggregate(t,m,byBin){
+   const which=byBin?[m.code,m.qty,m.bin]:[m.code,m.qty];
+   if(which.some(n=>!Number.isInteger(n)||n<0||n>=t.head.length)||new Set(which).size!==which.length)bad('map');
+   const map=new Map();let total=0;
+   for(const {line,data} of t.rows){
+     const code=label(data[m.code],line),bin=byBin?label(data[m.bin],line):'',q=amount(data[m.qty],line);
+     const key=JSON.stringify([code,bin]);
+     if(!map.has(key))map.set(key,{key,code,bin,qty:0,parts:[]});
+     const r=map.get(key);r.qty+=q;r.parts.push({line,q});total+=q;
+   }
+   return {map,total,lines:t.rows.length,merged:t.rows.length-map.size};
+ }
+ function compare(a,b){
+   const entries=[],sums={book:a.total,count:b.total,short:0,over:0,equal:0,missing:0};
+   for(const key of new Set([...a.map.keys(),...b.map.keys()])){
+     const l=a.map.get(key),r=b.map.get(key),x=l||r;
+     const delta=(r?.qty||0)-(l?.qty||0),missing=!l||!r;
+     const type=delta<0?'short':delta>0?'over':missing?'blank':'equal';
+     if(delta>0)sums.over+=delta;
+     if(delta<0)sums.short-=delta;
+     if(type==='equal')sums.equal++;
+     if(missing)sums.missing++;
+     entries.push({key,code:x.code,bin:x.bin,l,r,delta,type,missing});
+   }
+   entries.sort((x,y)=>Math.abs(y.delta)-Math.abs(x.delta)||Number(x.type==='equal')-Number(y.type==='equal'));
+   return {entries,sums,diff:entries.length-sums.equal,merged:[a.merged,b.merged]};
+ }
+ function show(q){return String(q/1000)}
+ function csvText(v){
+   let s=String(v);
+   if(/^[=+\-@\t\r\n＝＋－＠]/.test(s))s="'"+s;
+   return '"'+s.replace(/"/g,'""')+'"';
+ }
+ function csv(header,list,reviewed,words,byBin){
+   return '\ufeff'+[header.map(csvText).join(','),...list.map(x=>[
+     csvText(x.code),...(byBin?[csvText(x.bin)]:[]),x.l?show(x.l.qty):'',x.r?show(x.r.qty):'',show(x.delta),
+     csvText(words(x)),csvText(reviewed.has(x.key)?'✓':''),
+     csvText(x.l?.parts.map(v=>v.line).join(' ')||''),csvText(x.r?.parts.map(v=>v.line).join(' ')||'')
+   ].join(','))].join('\r\n')+'\r\n';
+ }
+ return {limit,maxBytes,table,guess,aggregate,compare,csv,show};
+})();
+if(typeof module!=='undefined')module.exports=Stock;
+
+'use strict';
+(()=>{
+ const $=id=>document.getElementById(id);
+ const html='<!doctype html>\n'+document.documentElement.outerHTML;
+ const zh=new Map([...document.querySelectorAll('[data-en]')].map(x=>[x,x.textContent]));
+ let en=location.hash==='#en',bin=true,result=null,filter='diff',page=0,checked=new Set(),filtered=[];
+ const t=(zh,enText)=>en?enText:zh, num=n=>(n/1000).toLocaleString('en-US',{maximumFractionDigits:3});
+ const label=i=>i?t('实盘','Counted'):t('账面','Book');
+ const field=k=>({code:t('货号','SKU'),qty:t('数量','Qty'),bin:t('库位','Location')})[k];
+ const status=x=>!x.l?t('仅实盘','Count only'):!x.r?t('仅账面','Book only'):x.type==='over'?t('盘盈','Over'):x.type==='short'?t('盘亏','Short'):t('相符','Match');
+ const example=i=>i?[t('库位\t实盘数\t货号','Location\tCounted\tSKU'),'A1\t32\tNB-01','B2\t28\tNB-01','A1\t25\tPEN-02','C3\t15\tCLIP-03'].join('\n'):[t('货号\t库位\t账面数','SKU\tLocation\tExpected'),'NB-01\tA1\t30','NB-01\tA1\t10','NB-01\tB2\t20','PEN-02\tA1\t25','CLIP-03\tC3\t15'].join('\n');
+ const el=(tag,cl='',txt='')=>{const n=document.createElement(tag);n.className=cl;n.textContent=txt;return n};
+ const btn=(s,fn,cl='')=>{const n=el('button',cl,s);n.onclick=fn;return n};
+ const sides=[0,1].map(i=>({i,raw:example(i),demo:true,source:null,err:null,map:null,revision:0}));
+ function error(e){return (e.line?t('第 '+e.line+' 行 · ','Line '+e.line+' · '):'')+({
+   empty:t('请粘贴表头和数据。','Paste headers and at least one row.'),
+   format:t('请用制表符、英文逗号或分号分列。','Use tabs, commas or semicolons.'),
+   controls:t('请移除隐藏控制字符。','Remove hidden control characters.'),
+   quote:t('请核对成对的英文双引号。','Check the double quotes.'),
+   width:t('列数与表头不同。','Column count differs from header.'),
+   number:t('数量需为 0 至 1000 万，最多三位小数，不带千位分隔符。','Use 0 to 10,000,000 with up to three decimal places, no thousands separators.'),
+   key:t('核对列不能为空，也不能含换行或超过 100 个字符。','Key must be 1–100 characters on one line.'),
+   columns:t('每表最多 80 列。','Up to 80 columns.'),
+   size:t('每表最多 3 MiB。','Up to 3 MiB per sheet.'),
+   limit:t('每表最多 12,000 行数据。','Up to 12,000 data rows.'),
+   map:t('请为各项分别选一列。','Select a distinct column for each field.'),
+   busy:t('正在读取文件…','Reading…'),
+   read:t('请使用 UTF-8 CSV、TSV 或 TXT。','Use UTF-8 CSV, TSV or TXT.')
+ })[e.message]}
+ function read(side,keep=false){
+   side.err=null;side.source=null;
+   try{
+     const src=Stock.table(side.raw);
+     if(!keep||!side.map||side.head!==JSON.stringify(src.head))side.map=Stock.guess(src.head);
+     side.head=JSON.stringify(src.head);side.source=src;
+   }catch(e){side.err=e}
+ }
+ function maps(side){
+   const root=$('fields'+side.i);root.replaceChildren();
+   if(!side.source)return;
+   for(const k of bin?['code','qty','bin']:['code','qty']){
+     const w=el('label'),s=el('select');s.id=k+side.i;
+     const blank=el('option','',t('选择列','Select'));blank.value=-1;s.append(blank);
+     side.source.head.forEach((v,i)=>{const o=el('option','',(i+1)+' · '+(v||'—'));o.value=i;s.append(o)});
+     s.value=side.map[k];s.setAttribute('aria-label',label(side.i)+' '+field(k));
+     s.onchange=()=>{side.map[k]=Number(s.value);calculate()};
+     w.append(el('span','',field(k)),s);root.append(w);
+   }
+ }
+ function box(side){
+   const i=side.i,p=el('section','panel'),h=el('div','flex'),title=el('label','title');
+   const area=el('textarea');area.id='sheet'+i;area.spellcheck=false;area.autocomplete='off';area.wrap='off';
+   area.placeholder=t('粘贴带表头的数据','Paste including headers');area.value=side.raw;
+   title.htmlFor=area.id;title.append(el('b','mark',i?'B':'A'),label(i));
+   const file=el('input');file.type='file';file.id='file'+i;file.accept='.csv,.tsv,.txt';file.hidden=true;
+   const change=()=>{read(side,true);maps(side);calculate()};
+   area.oninput=()=>{side.revision++;side.raw=area.value;side.demo=false;change()};
+   area.onpaste=e=>{
+     const text=e.clipboardData?.getData('text/plain');
+     if(!text||text.length<8192)return;
+     e.preventDefault();
+     const {selectionStart:a,selectionEnd:b,value:s}=area;
+     const next=s.slice(0,a)+text.replace(/\r\n?/g,'\n')+s.slice(b);
+     if(next.length>Stock.maxBytes||new TextEncoder().encode(next).length>Stock.maxBytes){
+       side.revision++;side.err=Error('size');side.source=null;maps(side);calculate();return
+     }
+     area.value=next;
+     const cursor=next.length-s.length+b;
+     area.setSelectionRange(cursor,cursor);
+     area.dispatchEvent(new Event('input',{bubbles:true}));
+   };
+   file.onchange=async()=>{
+     const f=file.files[0];if(!f)return;
+     file.value='';const rev=++side.revision;
+     side.raw=area.value='';side.demo=false;side.source=null;side.err=Error('busy');maps(side);calculate();
+     try{
+       if(f.size>Stock.maxBytes)throw Error('size');
+       if(!/\.(txt|csv|tsv)$/i.test(f.name))throw Error('read');
+       const s=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());if(side.revision!==rev)return;
+       side.raw=area.value=s;change()
+     }catch(e){if(side.revision!==rev)return;side.err=Error(e.message==='size'?'size':'read');calculate()}
+   };
+   const stats=el('span','sub');stats.id='sub'+i;
+   const fields=el('div','fields');fields.id='fields'+i;
+   h.append(title,stats,btn(t('打开文件','Open file'),()=>file.click(),'link'));
+   p.append(h,area,file,fields);$('inputs').append(p);maps(side);
+ }
+ function changeLang(){
+   const was=en;en=location.hash==='#en';
+   document.documentElement.lang=t('zh-CN','en');document.title=t('库存对表 · 按货号、库位比对两份库存 | 拾页工坊','Stock Check · Compare inventory by SKU and location | Shiye Lab');
+   for(const [n,title] of zh)n.textContent=en?n.dataset.en:title;
+   $('search').placeholder=t('搜索货号或库位','Find SKU or location');$('search').setAttribute('aria-label',$('search').placeholder);
+   $('inputs').replaceChildren();
+   for(const s of sides){
+     if(s.demo){s.raw=example(s.i);const orig=s.map;read(s);if(orig)s.map=orig}
+     box(s);
+   }
+   calculate(true);
+ }
+ const alertText=(s)=>{$('problem').textContent=s;$('problem').hidden=!s};
+ function calculate(preserve=false){
+   if(!preserve){checked.clear();filter='diff';page=0;$('search').value=''}
+   $('code').setAttribute('aria-pressed',!bin);$('bin').setAttribute('aria-pressed',bin);
+   const warnings=[],parts=[];
+   for(const side of sides){
+     const i=side.i,sub=$('sub'+i);sub.textContent=side.source?t(side.source.rows.length+' 行',side.source.rows.length+' rows'):'';
+     try{if(side.err)throw side.err;parts.push(Stock.aggregate(side.source,side.map,bin))}
+     catch(e){warnings.push(label(i)+' · '+error(e))}
+   }
+   $('sample').hidden=!sides.some(s=>s.demo);
+   const mixed=sides[0].demo!==sides[1].demo;
+   if(mixed)warnings.push(t('还有一张是虚构示例，请先替换。','Replace the remaining sample sheet to compare.'));
+   $('explain').textContent=bin?t('同货号、同库位的行先相加。差值 = 实盘 − 账面。','Rows with the same SKU and location add up. Change = counted − book.'):t('当前只按货号合计。不同库位的差异可能抵消。','Grouping by SKU alone can hide differences between locations.');
+   result=null;alertText(warnings.join('\n'));$('output').hidden=!!warnings.length;
+   if(warnings.length){$('results').replaceChildren();filtered=[];return}
+   result=Stock.compare(...parts);
+   const s=result.sums,metrics=$('metrics');metrics.replaceChildren();
+   [[label(0),s.book,'book'],[label(1),s.count,'count'],[t('盘亏合计','Short by'),s.short,'short'],[t('盘盈合计','Over by'),s.over,'over']].forEach(([k,v,c])=>{
+     const b=el('div','metric '+c);
+     b.append(el('span','',k),el('strong','',(v?(c==='over'?'+':c==='short'?'−':''):'')+num(v)));metrics.append(b);
+   });
+   const n=result.diff,m=result.merged[0]+result.merged[1];
+   $('message').textContent=(s.book===s.count&&n?t('总量相同，','Totals match. '):'')+(n?t(n+' 项需复点。',n+' to recount. '):t('当前分组全部相符。','All groups match. '))+
+     (m?t('已合并 '+m+' 条同组行。','Combined '+m+' additional rows. '):'')+
+     (s.missing?t('单边缺行 '+s.missing+' 项。',s.missing+' on one side only.'):'');
+   if(!preserve&&!n)filter='all';
+   refresh();
+ }
+ function reset(demo){
+   if(sides.some(s=>!s.demo&&s.raw)&&!confirm(t('替换两张表并清除复点进度？','Replace both sheets and clear checks?')))return;
+   for(const s of sides){s.revision++;s.raw=demo?example(s.i):'';s.demo=demo;read(s);$('sheet'+s.i).value=s.raw}
+   bin=true;sides.forEach(maps);calculate();
+ }
+
+ function redrawCount(){
+   $('counter').textContent=t('显示 '+filtered.length+' 项 · 已复点 '+filtered.filter(r=>checked.has(r.key)).length+' 项',
+    filtered.length+' shown · '+filtered.filter(r=>checked.has(r.key)).length+' checked');
+   $('unchecked').disabled=!checked.size;
+ }
+ function details(x){
+   const detail=el('details','item '+x.type),bar=el('summary','cells'),sum=el('span','id');
+   sum.append(el('b','',x.code));if(bin)sum.append(el('small','',x.bin));
+   const sign=x.delta>0?'+':x.delta<0?'−':'';
+   const gap=el('b','delta',sign+num(Math.abs(x.delta))),word=el('span','tag',status(x));
+   bar.append(sum,el('span','',x.l?num(x.l.qty):'—'),el('span','',x.r?num(x.r.qty):'—'),gap,word);
+   detail.append(bar);
+   detail.ontoggle=()=>{
+     if(!detail.open||detail.childElementCount>1)return;
+     for(const [i,b] of [x.l,x.r].entries()){
+       const info=el('div','trace');
+       info.append(el('b','',label(i)),el('span','',b?b.parts.map(v=>t('第 '+v.line+' 行','Line '+v.line)+' × '+num(v.q)).join('   +   '):t('无该项','No row')));
+       detail.append(info);
+     }
+   };
+   const wrap=el('div','row'),check=el('input');check.type='checkbox';check.checked=checked.has(x.key);
+   check.setAttribute('aria-label',t('已复点 ','Checked ')+x.code+' '+x.bin);
+   check.onchange=()=>{if(check.checked)checked.add(x.key);else checked.delete(x.key);redrawCount()};
+   wrap.append(detail,check);return wrap;
+ }
+ function matches(x,k){
+   return k==='all'||(k==='diff'&&x.type!=='equal')||(k==='missing'&&x.missing)||k===x.type;
+ }
+ function refresh(){
+   if(!result)return;
+   const term=$('search').value.trim().toLowerCase();
+   const found=result.entries.filter(x=>!term||x.code.toLowerCase().includes(term)||x.bin.toLowerCase().includes(term));
+   const f=$('filters');f.replaceChildren();
+   for(const [k,title] of [['diff',t('差异','Diff')],['all',t('全部','All')],['short',t('盘亏','Short')],['over',t('盘盈','Over')],['missing',t('单边','One side')]]){
+     const n=found.filter(x=>matches(x,k)).length;
+     const b=btn(title+' '+n,()=>{filter=k;page=0;refresh()});b.dataset.filter=k;b.setAttribute('aria-pressed',filter===k);f.append(b);
+   }
+   filtered=found.filter(x=>matches(x,filter));
+   const body=$('results'),head=el('div','cells cols');body.replaceChildren();
+   const headings=[bin?t('货号 / 库位','SKU / Location'):field('code'),label(0),label(1),t('差值','Change'),t('状态','Result')];
+   headings.forEach(x=>head.append(el('span','',x)));body.append(head);
+   const pages=$('pages');pages.replaceChildren();const end=Math.ceil(filtered.length/40);
+   for(const x of filtered.slice(page*40,(page+1)*40))body.append(details(x));
+   if(end>1){
+     const go=i=>{page=i;refresh();$('results').scrollIntoView({block:'start'})};
+     const prev=btn(t('上一页','Back'),()=>go(page-1)),next=btn(t('下一页','Next'),()=>go(page+1));
+     prev.disabled=page===0;next.disabled=page===end-1;pages.append(prev,(page+1)+' / '+end,next);
+   }
+   if(!filtered.length)body.append(el('p','none',t('没有符合筛选条件的记录。','No rows match this filter.')));
+   $('csv').disabled=$('paper').disabled=!filtered.length;redrawCount();
+ }
+ function save(data,name,mime){
+   const u=URL.createObjectURL(new Blob([data],{type:mime})),a=el('a');
+   a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),35000);
+ }
+ $('csv').onclick=()=>{
+   if(!result||!filtered.length)return;
+   const header=[field('code'),...(bin?[field('bin')]:[]),label(0),label(1),t('差值','Change'),t('状态','Status'),t('已复点','Checked'),t('账面行号','Book lines'),t('实盘行号','Count lines')];
+   save(Stock.csv(header,filtered,checked,status,bin),'stock-check.csv','text/csv;charset=utf-8');
+ };
+ function printTable(){
+   $('printview')?.remove();if(!result||!filtered.length)return;
+   const sheet=el('section');sheet.id='printview';sheet.append(el('h2','',t('库存复点单','Recount list')+(!$('sample').hidden?' · '+$('sample').textContent:'')),el('p','',$('counter').textContent));
+   const table=el('table'),thead=el('thead'),tbody=el('tbody');
+   const row=(parent,tag,values)=>{const tr=el('tr');for(const s of values)tr.append(el(tag,'',s));parent.append(tr)};
+   row(thead,'th',[field('code'),...(bin?[field('bin')]:[]),label(0),label(1),t('差值','Change'),t('状态','Status'),t('复点','Check')]);
+   for(const x of filtered)row(tbody,'td',[x.code,...(bin?[x.bin]:[]),x.l?num(x.l.qty):'—',x.r?num(x.r.qty):'—',Stock.show(x.delta),status(x),checked.has(x.key)?'✓':'□']);
+   table.append(thead,tbody);sheet.append(table);document.body.append(sheet);
+ }
+ window.onbeforeprint=printTable;window.onafterprint=()=>$('printview')?.remove();
+ $('paper').onclick=()=>{if(result&&filtered.length)window.print()};
+ $('offline').onclick=()=>save(html,'stock-check.html','text/html;charset=utf-8');
+ $('unchecked').onclick=()=>{checked.clear();refresh()};
+ $('empty').onclick=()=>reset(false);$('demo').onclick=()=>reset(true);
+ $('search').oninput=()=>{page=0;refresh()};
+ $('lang').onclick=()=>{location.hash=en?'zh':'en'};window.addEventListener('hashchange',changeLang);
+ for(const k of ['code','bin'])$(k).onclick=()=>{if(bin===(k==='bin'))return;bin=k==='bin';sides.forEach(maps);calculate()};
+ changeLang();
+})();
+</script></body></html>

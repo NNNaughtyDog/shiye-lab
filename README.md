@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[库存对表](https://nnnaughtydog.github.io/shiye-lab/stock/)**　粘贴账面和实盘两张表，按货号或库位对齐。合并同组行，查盘亏、盘盈和漏行，导出复点单。
+
 - **[分糊秤](https://nnnaughtydog.github.io/shiye-lab/batter/)**　换模具时按底面积换算整份配方。填面糊净重，看每模分几克。多倒或少倒后，自动重算剩下的份量。
 
 - **[按号找片](https://nnnaughtydog.github.io/shiye-lab/selects/)**　粘贴片号或 JPG 文件名，在本机找出原片。重号看目录或预览再选，下载 RAW 原片包和缺片清单。
@@ -27,6 +29,14 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 账面和实盘都是 100 件，哪里少了 8 件？
+
+打开[库存对表](https://nnnaughtydog.github.io/shiye-lab/stock/)，用虚构示例试试。先点「货号」，三种货号总数都对。再点「货号＋库位」，NB-01 在 A1 从 40 件变为 32 件，在 B2 从 20 件变为 28 件。点开 A1 看到账面两行 30 和 10 是如何相加的。先复点两处，再判断差异原因。
+
+从两个工作表复制含表头的数据，或读取 UTF-8 CSV、TSV、TXT。分别指定货号、数量和可选的库位列。同组行全部相加，单边缺行单独标出。每表最多 12,000 行数据、80 列、3 MiB，数量非负且最多三位小数。货号区分大小写，保留前导零。请使用一致的计量单位。
+
+筛选差异、勾选复点进度，打印或导出当前筛选的所有页。CSV 包含原行号，导入表格时把货号和库位列设为文本。不会修改源文件。刷新会清空数据，也能[下载离线单页](https://nnnaughtydog.github.io/shiye-lab/stock/index.html)。
 
 ## 一个八英寸的配方，换成六英寸和四英寸各一模
 
@@ -109,6 +119,8 @@
 欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实名单、班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Stock Check](https://nnnaughtydog.github.io/shiye-lab/stock/#en) compares two inventory sheets by SKU or by SKU and location. Duplicate keys add up. Missing rows are flagged even if the other side lists zero. Inspect source lines, tick off recounts, then print or export the filtered list as CSV. Paste a spreadsheet range with its header or open a UTF-8 text file. Up to 12,000 rows per sheet, processed on your device.
 
 [Batter Split](https://nnnaughtydog.github.io/shiye-lab/batter/#en) scales cake ingredients by pan area and divides batter between up to 24 pans. Mix round, rectangular and ring pans in inches or centimetres. Enter the measured net weight and record each pour to adjust the remaining portions. Designed for straight sides and equal batter depth. Check capacity separately. Print or save the plan and actual weights as text.
 
