@@ -2,6 +2,8 @@
 
 [打开工具箱](https://nnnaughtydog.github.io/shiye-lab/)　无需注册，在浏览器本地处理文件。推荐新版桌面 Chrome 或 Edge。
 
+- **[默拍](https://nnnaughtydog.github.io/shiye-lab/pulse/)**　节拍器响几小节，再静音几小节。点屏幕或敲空格，看看回拍是早是晚。可下载带静音段的 WAV。
+
 - **[库存对表](https://nnnaughtydog.github.io/shiye-lab/stock/)**　粘贴账面和实盘两张表，按货号或库位对齐。合并同组行，查盘亏、盘盈和漏行，导出复点单。
 
 - **[分糊秤](https://nnnaughtydog.github.io/shiye-lab/batter/)**　换模具时按底面积换算整份配方。填面糊净重，看每模分几克。多倒或少倒后，自动重算剩下的份量。
@@ -29,6 +31,16 @@
 - **[会话备份核对](https://nnnaughtydog.github.io/codex-session-shelf/check/)**　对照两个目录，找出漏拷的文件和大小相同、内容却不同的 Codex 会话。
 
 - **[Codex 年度回顾](https://nnnaughtydog.github.io/codex-session-shelf/year/)**　把电脑上的提问记录画成热力图。导出的海报里不包含对话和项目名。
+
+## 节拍器停一小节，再响时能对上吗？
+
+打开[默拍](https://nnnaughtydog.github.io/shiye-lab/pulse/)，点「开始练习」。默认 90 BPM，每小节 4 拍。跟着响声数一小节，再在心里数一小节。重复 3 轮，最后补一声回拍。每拍点一下跟拍区或敲空格，练完看静音时和节拍恢复时各早了或晚了多少毫秒。也可以手持乐器跟练，只听声音。
+
+速度 40 至 208 BPM，每小节 2 至 7 拍。每轮有声 1 至 4 小节、静音 1 至 8 小节，可练 1 至 6 轮。连点「敲击测速」至少 3 次可设速度。静音时画面也不打拍。导出 WAV 可带走练习，CSV 列出目标和实际敲击时间。无需录音或上传。[下载离线版](https://nnnaughtydog.github.io/shiye-lab/pulse/index.html) 后可断网练习。
+
+想和乐队练同一段？点「练习链接」复制设置，例如[每小节 3 拍，响 2 小节、静 2 小节](https://nnnaughtydog.github.io/shiye-lab/pulse/#zh/100/3/2/2/4/1)。链接不带敲击记录。
+
+跟拍按最近拍点估算，同一拍只留最接近的一次。负值为早，正值为晚。错开整拍可能仍接近零，请同时看漏拍和多敲次数。设备延迟也会影响结果。操作区有标明虚构数据的复盘示例。
 
 ## 账面和实盘都是 100 件，哪里少了 8 件？
 
@@ -119,6 +131,8 @@
 欢迎在 Issues 附上系统、浏览器版本与最小复现步骤。请用虚构样本，不要公开真实名单、班表、订单、顾客资料、个人日志、真实视频、私人对话、账号或激活码。
 
 ## English
+
+[Silent Bars](https://nnnaughtydog.github.io/shiye-lab/pulse/#en) is a gap metronome. Keep playing while the clicks and visual cues drop out, then check the next downbeat. Tap the pad or Space to estimate how early or late you land. Compare audible, silent and returning beats. Device latency and whole-beat slips can affect the result. Download a WAV drill or a CSV of your taps. No microphone or upload.
 
 [Stock Check](https://nnnaughtydog.github.io/shiye-lab/stock/#en) compares two inventory sheets by SKU or by SKU and location. Duplicate keys add up. Missing rows are flagged even if the other side lists zero. Inspect source lines, tick off recounts, then print or export the filtered list as CSV. Paste a spreadsheet range with its header or open a UTF-8 text file. Up to 12,000 rows per sheet, processed on your device.
 

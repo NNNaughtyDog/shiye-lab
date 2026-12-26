@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f5fa">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>默拍 · 能留出静音小节的节拍器 | 拾页工坊</title>
+<meta name="description" content="节拍器响几小节，再静音几小节。自己保持速度，敲空格或点屏幕测回拍早晚，离线导出 WAV 和 CSV。Silent Bars is an offline gap metronome with tap timing and WAV export.">
+<link rel="canonical" href="https://nnnaughtydog.github.io/shiye-lab/pulse/">
+<style>*{box-sizing:border-box}
+:root{--ink:#252238;--low:#645f76;--border:#e0deec;--lav:#edeafd;--accent:#5540b7;--mint:#95f6ce;--night:#211f36}
+body{margin:0;background:#f5f5fa;color:var(--ink);font:16px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:min(92%,1020px);margin-inline:auto}
+.line,.brand,.intro,.tempoline,.stepper,.accent,button{display:flex;align-items:center;gap:10px}
+.line{justify-content:space-between}
+.line>*,.deck>*,button{min-width:0}
+button,input,select{color:inherit;font:inherit;font-size:15px;touch-action:manipulation}
+button,select{cursor:pointer;border-radius:11px;border:1px solid var(--border);padding:8px 14px;background:white}
+button{justify-content:center;line-height:1.4;font-weight:600;transition:background .15s,border-color .15s;user-select:none}
+button:not(:disabled):hover{background:var(--lav);border-color:#c9c4df}
+button:disabled,fieldset:disabled{cursor:default;opacity:.56}
+button.plain{border:0;background:transparent;color:var(--accent);padding:7px 5px;font-size:14px}
+:focus-visible{outline:3px solid #826df1;outline-offset:3px}
+.console :focus-visible{outline-color:#e4d3ff}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline}
+header{height:70px;border-bottom:1px solid var(--border)}
+.brand{font-size:19px;white-space:nowrap}
+#lang{padding:6px 13px;font-size:14px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(32px,5vw,43px);letter-spacing:-.04em;line-height:1.18;margin:0 0 6px}
+h2{font-size:21px;letter-spacing:-.02em}
+.intro{margin:26px 0 22px;gap:17px}
+.icon{display:grid;place-items:center;width:76px;height:76px;border-radius:23px;background:#e4ddff;flex:none}
+.icon svg{width:57px}
+.intro p{color:var(--low)}
+.deck{display:grid;grid-template-columns:1.24fr 1fr;gap:20px;align-items:stretch}
+.card,.console{border-radius:24px}
+.card{padding:23px 26px;background:white;border:1px solid var(--border);box-shadow:0 4px 15px #31275104}
+.heading{margin-bottom:14px}
+.console{position:relative;display:flex;flex-direction:column;padding:25px 30px;color:#f8f7ff;background:radial-gradient(ellipse at 50% 17%,#383153 0%,transparent 63%),linear-gradient(125deg,#222137,#201d33 80%);box-shadow:0 12px 22px -12px #38336745;isolation:isolate}
+.console:before{content:"";background:radial-gradient(#cdbff744 .8px,transparent 1px);background-size:17px 17px;position:absolute;inset:0;border-radius:inherit;pointer-events:none;mask-image:linear-gradient(to bottom,#0003,transparent 82%);z-index:-1}
+.status{font-size:15px}
+.status span{color:#d0cbe5;font-variant-numeric:tabular-nums}
+#lamp{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 5px #95f6ce15;flex:none}
+.dial{position:relative;width:min(100%,406px);aspect-ratio:400/184;margin:auto;flex-shrink:0}
+#scale{position:absolute;width:100%;top:0}
+.digits{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;inset:0 0 2%;gap:4px}
+#read{font:650 clamp(68px,8vw,102px)/1 "Segoe UI",sans-serif;color:white;font-variant-numeric:tabular-nums;letter-spacing:-.058em;padding-right:.05em}
+#unit{font-size:14px;font-weight:650;letter-spacing:.135em;color:#d3c7ff}
+#beats{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:14px 0 0}
+#beats i{width:min(13%,58px);height:8px;border-radius:5px;background:#55536e}
+#beats .lit{background:var(--mint);box-shadow:0 0 12px #90ffd32e}
+#beats .past{background:#ae9ce8}
+.quiet #scale,.quiet #beats{visibility:hidden}
+.quiet #lamp{background:#cec2ef;box-shadow:none}
+.quiet #read{font-size:clamp(32px,5vw,54px);letter-spacing:.02em;color:#e5ddff}
+.quiet .digits{justify-content:center;gap:15px}
+.quiet #unit{letter-spacing:.03em}
+#hint{display:grid;place-items:center;text-align:center;color:#ddd8ed;font-size:15px;margin:12px 0;min-height:3.1em}
+.transport{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
+.transport button{font-size:18px;min-height:65px;border:0;border-radius:15px;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+#start{background:var(--mint);color:#112a24}
+#start:not(:disabled):hover{background:#b9ffdf}
+#pad{background:#443e61;color:#ece7ff;position:relative}
+#pad:disabled{opacity:.72}
+#pad:not(:disabled){background:var(--mint);color:#122c25;transition:none}
+.running .transport{grid-template-columns:0.77fr 1.5fr}
+.running #start{background:#443e61;color:white}
+.running #start:hover{background:#504a70}
+#pad.strike:not(:disabled){background:#fff;box-shadow:inset 0 0 0 4px #84e6ba}
+kbd{font:600 12px/1.4 "Segoe UI","Microsoft YaHei",sans-serif;padding:2px 6px;border:1px solid currentColor;border-radius:5px}
+.mix{gap:11px;margin-top:20px;font-size:14px;color:#d7d3ec}
+.mix label{gap:6px}
+.time{margin-left:auto;font-variant-numeric:tabular-nums}
+#level{min-width:36px}
+#problem,#fieldnote{font-size:14px;color:#aa3c21;margin-top:8px}
+#problem{color:#ffcbaf}
+.setup{display:flex;flex-direction:column}
+fieldset{padding:0;border:0;margin:0 0 16px;min-width:0}
+label{font-size:14px;color:var(--low);font-weight:550}
+.mix label{color:inherit}
+.tempoline{gap:18px;margin:4px 0 16px}
+.stepper{border:1px solid var(--border);border-radius:12px;gap:0;flex:none;background:#faf9ff}
+.stepper button{border:0;width:42px;height:46px;font-size:23px;color:var(--accent);background:none;padding:0}
+#bpm{font-weight:680;text-align:center;font-size:24px;line-height:1;width:65px;appearance:textfield;-moz-appearance:textfield;background:white;border:0;padding:6px 0;font-variant-numeric:tabular-nums;border-inline:1px solid var(--border)}
+#bpm::-webkit-inner-spin-button,#bpm::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=range]{--tone:var(--accent);--unlit:#e4e1ef;appearance:none;min-width:0;flex:1;width:100%;height:34px;padding:0;margin:0;cursor:pointer;background:linear-gradient(to right,var(--tone) var(--progress),var(--unlit) var(--progress)) center/100% 5px no-repeat}
+#volume{--tone:var(--mint);--unlit:#635d7b;max-width:120px}
+input[type=range]::-webkit-slider-thumb{appearance:none;background:var(--tone);border:3px solid #fff;border-radius:50%;width:20px;height:20px;box-shadow:0 1px 5px #20112e30}
+#volume::-webkit-slider-thumb{border-color:var(--night)}
+input[type=range]::-moz-range-thumb{background:var(--tone);width:15px;height:15px;border:2px solid #fff;border-radius:50%}
+#fieldnote{margin:-9px 0 10px}
+#fieldnote.info{color:var(--accent)}
+.params{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 16px}
+select{display:block;width:100%;min-height:43px;padding:7px 10px;margin-top:5px;font-size:16px;color:var(--ink);font-weight:650}
+.pattern{background:#f5f3fd;border-radius:12px;margin:17px 0 14px;padding:14px 16px 11px}
+#bars{display:flex;gap:5px}
+#bars i{flex:1;height:11px;border-radius:3px;background:#7560d5}
+#bars i.silent{border:1px dashed #9b8bcf;background:repeating-linear-gradient(125deg,transparent,transparent 4px,#e6dffb 4px,#e6dffb 7px)}
+#patternText{margin-top:9px;color:#574487;font-size:14px}
+.accent{gap:9px;width:fit-content;cursor:pointer}
+.accent input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.tools{display:grid;grid-template-columns:1fr 1fr;margin-top:auto;gap:10px}
+.tools button{min-height:45px;border-color:#cec6ef;color:var(--accent);padding:7px;gap:6px}
+#sharePanel{margin-top:12px;min-width:0}
+#sharePanel .line{gap:7px;margin-top:6px}
+#drill{min-width:0;flex:1;width:100%;padding:9px 7px;border-radius:9px;border:1px solid var(--border);font-size:16px}
+#copied{display:block;color:var(--accent);margin-top:4px}
+#copy{flex:none}
+.report{margin:20px 0 14px}
+.report .heading{margin-bottom:7px}
+.report .heading{flex-wrap:wrap}
+.reportActions{gap:8px}
+.reportActions:has(#clear[hidden]):has(#csv[hidden]){display:none}
+.report p,.more p{color:var(--low);font-size:15px}
+.numbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.num{padding:14px 18px;background:#f5f4f9;border-radius:13px;display:grid;gap:3px}
+.num:last-child{background:#e6f9f1}
+.num strong{font-size:26px;white-space:nowrap;letter-spacing:-.03em}
+.num span,.num small,.ruler,.small{font-size:14px;color:var(--low)}
+#offsets{margin:24px 0 4px}
+.offset,.ruler{display:grid;grid-template-columns:96px 1fr 96px;gap:14px;text-align:center;align-items:center;margin:10px 0}
+.offset span,.ruler span{text-align:left;font-size:14px}
+.offset span:last-child,.ruler span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.track{height:10px;background:#f0edf8;border-radius:5px;position:relative}
+.track:before{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;background:#9d91c0;width:1.5px}
+.track i{position:absolute;width:14px;height:14px;top:-2px;background:var(--accent);border-radius:50%;transform:translateX(-50%)}
+.report .conclusion{margin:15px 0 6px;color:var(--ink);font-weight:600}
+.report .small{font-size:14px}
+.more{padding:16px 26px}
+summary{cursor:pointer;font-weight:650}
+.more p{padding:14px 0 0}
+footer{padding:25px 0 36px;font-size:14px;color:var(--low)}
+[hidden]{display:none!important}
+@media (max-width:975px){
+ .deck{grid-template-columns:1.12fr 1fr;gap:14px}.card,.console{padding:20px}.more{padding:15px 20px}.mix{gap:8px}.transport button{padding:7px;font-size:16px}.status{font-size:14px}.params{gap:12px}.tempoline{gap:12px}
+}
+@media (max-width:800px){
+ .wrap{max-width:610px}.deck{grid-template-columns:1fr}.console{padding:20px 24px}.dial{width:min(100%,330px);margin:12px auto 5px}#read{font-size:82px}
+ .intro{margin:19px 0}.intro p{font-size:15px}.icon{width:60px;height:60px;border-radius:18px}.icon svg{width:46px}
+ .mix{margin-top:12px}#hint{margin:16px 0}.transport button{min-height:57px}.report{margin-top:14px}
+}
+@media(max-width:520px){
+ .wrap{width:93%}header{height:59px}.brand{font-size:16px;gap:6px}.brand svg{width:27px;height:27px}.actions{gap:6px}#lang{padding:6px 10px}
+ .intro{gap:12px;margin:15px 0}.intro p{font-size:14px}h1{font-size:30px;margin-bottom:3px}
+ .console,.card{border-radius:19px;padding:17px}
+ .dial{width:min(90%,300px)}#read{font-size:clamp(55px,17.5vw,76px)}#unit{font-size:12px}
+ #beats{gap:7px;margin-top:10px}#hint{font-size:14px;margin:8px 0}.transport{gap:9px}.mix{font-size:13px}kbd{display:none}
+ .report p,.more p{font-size:14px}h2{font-size:19px}.numbers{gap:6px}.num{text-align:center;padding:10px 3px}.num span,.num small{font-size:12px}.num strong{font-size:clamp(15px,4.6vw,22px)}
+ .offset,.ruler{grid-template-columns:62px minmax(0,1fr) 70px;gap:9px}.offset span,.ruler span,.ruler b{font-size:13px}
+ .heading{margin-bottom:10px}.time{max-width:40%}.mix{flex-wrap:wrap}
+ .more{padding-block:14px}button.plain{font-size:13px}.stepper button{width:38px}.tempoline{gap:14px}
+}
+@media(max-width:369px){
+ .icon{display:none}.wrap{width:94%}.console,.card{padding:15px 12px}
+ .mix label span{display:none}.brand{font-size:15px}#lang{font-size:13px;padding:5px 8px}.status{font-size:13px}.params{column-gap:9px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="wrap line">
+<a class="brand" href="https://nnnaughtydog.github.io/shiye-lab/"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#192f30"/><path d="M8 7h11l5 5v12H8z" fill="#fffdf5" transform="rotate(10 16 16)"/><path d="M6 13h8l2.5 2.5H27L24 26H5z" fill="#fd8550"/></svg><b data-en="Shiye Lab">拾页工坊</b></a>
+<div class="line actions"><button id="offline" class="plain" data-en="Save offline ↓">下载离线版 ↓</button><button id="lang">English</button></div>
+</header>
+<main class="wrap">
+<div class="intro">
+ <div class="icon" aria-hidden="true"><svg viewBox="0 0 58 58" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M7 43 18 12Q19 9 22 9H31Q34 9 35 12L46 43Q47 47 43 47H10Q6 47 7 43Z" fill="#c2b7ff" stroke="#24213e" stroke-width="2.3"/><path d="M27 15V34" stroke="#6551be" stroke-width="3.5"/><path d="M26 39 48 6" stroke="#221e37" stroke-width="3"/><path d="m41 10 6 4-5 7-6-4z" fill="#83f4c8" stroke="#24213e" stroke-width="2"/><path d="M11 35H42L46 44 44 47H9L7 45Z" fill="#24213e"/><circle cx="26" cy="40.5" r="3.2" fill="#85f6c8"/></svg></div>
+ <div><h1 data-en="Silent Bars">默拍</h1><p data-en="Keep the beat when the click cuts out. Can you land on the next downbeat?">静音一小节，下一拍还能踩准吗？</p></div>
+</div>
+<div class="deck">
+<section class="console" id="console">
+ <div class="line status"><div class="line"><i id="lamp"></i><b id="phase" role="status"></b></div><span id="cycle"></span></div>
+ <div class="dial">
+    <svg id="scale" viewBox="0 0 400 184" aria-hidden="true">
+      <path d="M36 177 A164 164 0 0 1 364 177" stroke="#4b4965" stroke-width="1.5" fill="none"/>
+      <path id="arc" d="M36 177 A164 164 0 0 1 364 177" stroke="#c8b6ff" stroke-width="4" stroke-linecap="round" fill="none" pathLength="100"/>
+      <g id="ticks"></g><g id="pin"><path d="M200 5L206 17H194Z" fill="#98f9d1"/></g>
+    </svg>
+    <div class="digits" aria-hidden="true"><strong id="read"></strong><span id="unit"></span></div>
+ </div>
+ <div id="beats" aria-hidden="true"></div>
+ <p id="hint"></p>
+ <div class="transport">
+   <button id="start"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path id="shape" fill="currentColor" d="M4 3 Q4 1 6 2 L17 9 Q19 10 17 11 L6 18 Q4 19 4 17Z"/></svg><span id="verb"></span></button>
+   <button id="pad" disabled><span data-en="Tap beat">跟拍区</span><kbd data-en="Space">空格</kbd></button>
+ </div>
+ <div class="mix line">
+   <label for="volume" class="line"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z M16 8Q20 12 16 16M19 5Q26 12 19 19"/></svg><span data-en="Volume">音量</span></label>
+   <input id="volume" type="range" min="1" max="100" value="70">
+   <output id="level" for="volume">70%</output>
+   <span class="time" id="length"></span>
+ </div>
+ <p id="problem" role="alert" hidden></p>
+</section>
+<section class="setup card">
+<div class="line heading"><h2 data-en="Practice settings">练习设置</h2><button id="reset" class="plain" data-en="Reset">恢复默认</button></div>
+<fieldset id="controls">
+<div class="line"><label for="bpm" data-en="Tempo · BPM">速度 · BPM</label><button class="plain" id="taptempo" data-en="Tap tempo">敲击测速</button></div>
+<div class="tempoline">
+ <div class="stepper"><button id="minus" aria-label="−1 BPM">−</button><input type="number" id="bpm" min="40" max="208" value="90" step="1" inputmode="numeric" autocomplete="off"><button id="plus" aria-label="+1 BPM">+</button></div>
+ <input id="speed" type="range" min="40" max="208" value="90" aria-label="BPM">
+</div>
+<p id="fieldnote" role="status" hidden></p>
+<div class="params">
+ <label><span data-en="Beats per bar">每小节拍数</span><select id="meter"></select></label>
+ <label><span data-en="Rounds">重复轮数</span><select id="rounds"></select></label>
+ <label><span data-en="Click bars">有声小节</span><select id="on"></select></label>
+ <label><span data-en="Silent bars">静音小节</span><select id="off"></select></label>
+</div>
+<div class="pattern"><div id="bars" aria-hidden="true"></div><div id="patternText"></div></div>
+<label class="accent"><input type="checkbox" id="accent" checked><span data-en="Accent the first beat of each bar">每小节第一拍加重</span></label>
+</fieldset>
+<div class="tools">
+ <button id="wav"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2V13M5 8L10 13L15 8M3 14V17H17V14"/></svg><span data-en="Save WAV">下载 WAV</span></button>
+ <button id="share" aria-controls="sharePanel" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13.8a4.5 4.5 0 0 1 0-6.3l3.4-3.4a4.5 4.5 0 1 1 6.4 6.4l-2 2M14 10.2a4.5 4.5 0 0 1 0 6.3l-3.4 3.4a4.5 4.5 0 1 1-6.4-6.4l2-2"/></svg><span data-en="Drill link">练习链接</span></button>
+</div>
+<div id="sharePanel" hidden>
+ <label for="drill" data-en="Only the drill settings are shared. No results.">只含练习设置，不含跟拍成绩。</label>
+ <div class="line"><input id="drill" type="text" readonly autocomplete="off"><button id="copy" data-en="Copy">复制</button></div>
+ <small id="copied" role="status"></small>
+</div>
+</section>
+</div>
+<section class="report card" id="report">
+ <div class="line heading"><h2 data-en="Tap review">跟拍复盘</h2>
+ <button id="demo" class="plain" data-en="Show example">查看虚构示例</button>
+ <div class="line reportActions"><button id="clear" class="plain" hidden data-en="Clear">清空</button><button id="csv" hidden data-en="Save CSV ↓">导出 CSV ↓</button></div></div>
+ <p id="empty"></p>
+ <div id="review" hidden>
+   <p id="resultTitle" role="status"></p>
+   <div class="numbers" id="numbers"></div>
+   <div id="offsets"></div>
+   <div class="ruler"><span data-en="Early">偏早</span><b data-en="On beat">正拍</b><span data-en="Late">偏晚</span></div>
+   <p class="conclusion" id="takeaway"></p><p class="small" id="footnote"></p>
+ </div>
+</section>
+<details class="card more">
+ <summary data-en="How to play and read the results">怎么练习和看结果</summary>
+ <p data-en="One round plays the selected click bars, then goes quiet with no visual pulse. Keep counting. The next click is the downbeat of the next round. An extra downbeat closes the final gap. The duration includes one beat for that last click.">每轮先响后静。静音时画面也不打拍，请继续在心里数拍。下一轮的第一声就是上一轮的回拍，最后额外响一拍收尾。总时长包含收尾这一拍。</p>
+ <p data-en="Start at 90 BPM and 4 beats per bar. Count 1, 2, 3, 4 twice, even when the clicks stop. Tap the pad or Space once per beat, including the returning click. Or play along hands-free. Tap tempo at least three times before starting to set a pace. Escape stops the drill. Leaving the page stops playback.">先试 90 BPM、每小节 4 拍。数两遍「一、二、三、四」，第二遍没有提示。每拍点一下跟拍区或敲空格，回拍也要点。也可以只听节拍，用乐器跟练。开始前连点「敲击测速」至少 3 次可设速度。按 Esc 或切到后台都会停止练习。</p>
+ <p data-en="Tap times are compared with the nearest beat within half a beat. For two taps on one beat, only the closer one counts. Each group shows the median signed offset, with returning downbeats counted separately. Negative is early, positive is late. A whole-beat slip can look on time. Check missed and extra taps too.">以最近的拍点为准，匹配范围为左右半拍。同一拍点多次，只保留最接近的一次。分别取有声、静音和回拍的时间偏差中位数，回拍不重复算进有声组。负值为早，正值为晚。错开整拍也可能看似对齐，请一起看漏拍和多敲数。</p>
+ <p data-en="Device and headphone latency can shift every reading. Compare silent bars with your audible taps on the same setup. These are estimates. No microphone, account or upload. WAV uses a fixed level. CSV has one row per beat, with blanks for missed taps. Reloading clears results.">设备和耳机延迟可能让所有读数一起偏移。请用同一设备对照有声与静音偏差，数值仅供练习参考。不用麦克风，无需登录，不上传数据。WAV 采用固定音量。CSV 逐拍记录，漏拍留空。刷新即清除结果。</p>
+</details>
+</main>
+<footer class="wrap line"><span data-en="On device · No microphone">本地运行 · 无需麦克风</span><a href="https://github.com/NNNaughtyDog/shiye-lab/issues" data-en="Feedback ↗">反馈问题 ↗</a></footer>
+<script>'use strict';
+const Pulse=(()=>{
+ const limits={bpm:[40,208],beats:[2,7],on:[1,4],off:[1,8],rounds:[1,6]};
+ const defaults={bpm:90,beats:4,on:1,off:1,rounds:3,accent:true};
+ const range=(n,fn)=>Array.from({length:n},(_,i)=>fn(i));
+ function build(settings){
+   const c={};
+   for(const [key,[min,max]] of Object.entries(limits)){
+     const value=settings[key];
+     if(!Number.isInteger(value)||value<min||value>max)throw RangeError(key);
+     c[key]=value;
+   }
+   if(typeof settings.accent!=='boolean')throw TypeError('accent');
+   c.accent=settings.accent;
+   const step=60000/c.bpm,span=c.beats*(c.on+c.off),last=c.rounds*span;
+   const events=range(last+1,i=>{
+     const pos=i%span,beat=i%c.beats+1,back=i>0&&!pos;
+     const gap=pos>=c.beats*c.on;
+     return {id:i,ms:i*60000/c.bpm,beat,bar:Math.floor(pos/c.beats)+1,
+       round:Math.min(c.rounds,Math.floor(i/span)+1),returnFor:back?i/span:0,
+       kind:gap?'gap':back?'back':'guide',accent:!gap&&beat===1&&c.accent};
+   });
+   return {c,events,step,span,last,duration:(last+1)*60000/c.bpm};
+ }
+ function median(xs){
+   if(!xs.length)return null;
+   const copy=xs.slice().sort((a,b)=>a-b);
+   const k=Math.floor(xs.length/2);
+   return copy.length%2?copy[k]:(copy[k-1]+copy[k])/2;
+ }
+ function detect(taps){
+   if(taps.length<3)return null;
+   const ds=taps.slice(1).map((t,i)=>t-taps[i]);
+   if(ds.some(t=>!Number.isFinite(t)||t<=0))return null;
+   return Math.round(60000/median(ds));
+ }
+ // The first click of a new round is also the previous round's return.
+ // Give the tap one role only. Map to the nearest nominal beat, never to
+ // the next empty slot, even if a beat was skipped.
+ function measure(plan,taps,through=plan.duration){
+   const {step,events,c,last}=plan;
+   if(!Number.isFinite(through)||through<0)throw RangeError('through');
+   const slots=new Map();let outside=0,extra=0;
+   for(const ms of taps){
+     if(!Number.isFinite(ms)||ms>through){outside++;continue}
+     const id=Math.floor(ms/step+0.5);
+     if(id<0||id>last){outside++;continue}
+     const offset=ms-events[id].ms;
+     if(slots.has(id)){
+       extra++;
+       if(Math.abs(slots.get(id))<=Math.abs(offset))continue;
+     }
+     slots.set(id,offset);
+   }
+   const rows=events.filter(e=>e.ms<=through||slots.has(e.id)).map(e=>({...e,offset:slots.get(e.id)??null}));
+   const group=(all,kind)=>{
+     const selected=all.filter(x=>x.kind===kind);
+     const vals=selected.filter(x=>x.offset!==null).map(x=>x.offset);
+     return {value:median(vals),hits:vals.length,count:selected.length}
+   };
+   const byRound=range(c.rounds,r=>{
+     const part=rows.filter(e=>(e.returnFor||e.round)===r+1);
+     return {round:r+1,guide:group(part,'guide'),gap:group(part,'gap'),back:group(part,'back')}
+   }).filter(x=>x.guide.count+x.gap.count+x.back.count);
+   return {rows,hits:slots.size,extra,outside,missing:rows.length-slots.size,byRound,
+     guide:group(rows,'guide'),gap:group(rows,'gap'),back:group(rows,'back')};
+ }
+ function csv(plan,r){
+   const {c}=plan;
+   const fixed=n=>n.toFixed(2);
+   const rows=['round,beat_index,phase,beat_in_bar,target_ms,tap_ms,offset_ms,bpm,beats_per_bar,click_bars,quiet_bars,rounds,accent'];
+   for(const e of r.rows){
+    rows.push([e.returnFor||e.round,e.id+1,e.kind,e.beat,fixed(e.ms),e.offset===null?'':fixed(e.ms+e.offset),e.offset===null?'':fixed(e.offset),
+      c.bpm,c.beats,c.on,c.off,c.rounds,Number(c.accent)].join(','));
+   }
+   return '\ufeff'+rows.join('\r\n')+'\r\n';
+ }
+ // A short, unpitched percussive impulse for metronome feedback.
+ function tick(rate,strong){
+   const arr=new Float32Array(Math.ceil(.036*rate));
+   let seed=327,prev=0,lp=0;
+   const mag=strong?0.86:0.60;
+   for(let j=0;j<arr.length;j++){
+     seed=seed*16807%2147483647;
+     const t=j/rate,input=seed/1073741824-1;
+     lp+=(1-Math.exp(-2*Math.PI*(strong?5500:3700)/rate))*(input-lp);
+     const y=lp-prev;prev+=.17*y;
+     arr[j]=mag*Math.min(1,t/.00055)*Math.exp(-t*(strong?153:210))*y*(1-j/arr.length);
+   }
+   return arr;
+ }
+ function wav(plan){
+   const rate=24000,len=Math.round(rate*plan.duration/1000),data=new ArrayBuffer(44+len*2),dv=new DataView(data);
+   function put(at,s){for(let k=0;k<s.length;k++)dv.setUint8(at+k,s.charCodeAt(k))}
+   const u32=(i,n)=>dv.setUint32(i,n,true),u16=(i,n)=>dv.setUint16(i,n,true);
+   put(0,'RIFF');u32(4,data.byteLength-8);put(8,'WAVEfmt ');u32(16,16);u16(20,1);u16(22,1);u32(24,rate);
+   u32(28,rate*2);u16(32,2);u16(34,16);put(36,'data');u32(40,len*2);
+   const strong=tick(rate,true),normal=tick(rate,false);
+   for(const e of plan.events){
+     if(e.kind==='gap')continue;
+     const pcm=e.accent?strong:normal,base=Math.round(rate*e.ms/1000);
+     for(let j=0;j<pcm.length;j++)dv.setInt16(44+(base+j)*2,Math.round(32767*Math.max(-1,Math.min(1,pcm[j]))),true);
+   }
+   return data;
+ }
+ function fragment(c,en){
+   const v=build(c).c;
+   return '#'+[en?'en':'zh',v.bpm,v.beats,v.on,v.off,v.rounds,Number(v.accent)].join('/');
+ }
+ function decode(hash){
+   if(!hash||hash==='#en'||hash==='#zh')return {en:hash==='#en',c:null};
+   if(hash.length>25||!/^#(en|zh)\/[1-9]\d{1,2}\/[2-7]\/[1-4]\/[1-8]\/[1-6]\/[01]$/.test(hash))throw RangeError('link');
+   const [bpm,beats,on,off,rounds,accent]=hash.slice(4).split('/').map(Number);
+   return {en:hash.startsWith('#en/'),c:build({bpm,beats,on,off,rounds,accent:!!accent}).c};
+ }
+ return {defaults,limits,build,measure,median,detect,csv,wav,tick,fragment,decode};
+})();
+if(typeof module!=='undefined')module.exports=Pulse;
+
+'use strict';
+(()=>{
+ const $=s=>document.getElementById(s);
+ const source='<!doctype html>\n'+document.documentElement.outerHTML;
+ const translated=new Map([...document.querySelectorAll('[data-en]')].map(n=>[n,n.textContent]));
+ let en=location.hash==='#en',run=null,plan=null,last=null,tempo=[],example=false,release=0,raf=0;
+ const t=(zh,eng)=>en?eng:zh;
+ const el=(tag,cls,txt='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt;return n};
+ const minusSign='−',playShape=$('shape').getAttribute('d');
+ const nBars=(n)=>n+(n===1?' bar':' bars');
+ const secs=ms=>Math.floor(Math.ceil(ms/1000)/60)+':'+String(Math.ceil(ms/1000)%60).padStart(2,'0');
+ const num=(s)=>Number($(s).value);
+ const fields={beats:'meter',rounds:'rounds',on:'on',off:'off'};
+ const status=(txt='',ok=false)=>{const line=$('fieldnote');line.textContent=txt;line.hidden=!txt;line.classList.toggle('info',ok)};
+ const notify=(txt='')=>{$('problem').textContent=txt;$('problem').hidden=!txt};
+ function fillChoices(c){
+   for(const [name,id] of Object.entries(fields)){
+     const input=$(id),[a,b]=Pulse.limits[name];input.replaceChildren();
+     for(let i=a;i<=b;i++){
+       const label=name==='beats'?t(i+' 拍',i+' beats'):name==='rounds'?t(i+' 轮',i+(i===1?' round':' rounds')):t(i+' 小节',nBars(i));
+       input.add(new Option(label,i));
+     }
+     input.value=c[name];
+   }
+ }
+ function values(){
+   return {bpm:num('bpm'),on:num('on'),off:num('off'),beats:num('meter'),rounds:num('rounds'),accent:$('accent').checked};
+ }
+ function progress(id){
+   const e=$(id);
+   e.style.setProperty('--progress',100*(Number(e.value)-Number(e.min))/(Number(e.max)-Number(e.min))+'%');
+ }
+ for(let i=0;i<=56;i++){
+   const mark=document.createElementNS('http://www.w3.org/2000/svg','path');
+   mark.setAttribute('d','M200 23v'+(i%4===0?16:8));
+   mark.setAttribute('stroke',i%4===0?'#b3abcd':'#746f94');
+   mark.setAttribute('stroke-width',i%4===0?2.2:1.6);mark.setAttribute('stroke-linecap','round');
+   mark.setAttribute('transform','rotate('+(-90+i*180/56)+' 200 177)');$('ticks').append(mark);
+ }
+ function dial(position,readout,unit){
+   $('arc').setAttribute('stroke-dasharray',position*100+' 101');
+   $('pin').setAttribute('transform','rotate('+(-90+position*180)+' 200 177)');
+   $('read').textContent=readout;$('unit').textContent=unit;
+ }
+ function lights(count,active){
+   const root=$('beats');
+   if(root.childElementCount!==count){
+      root.replaceChildren(...Array.from({length:count},()=>el('i','')));
+   }
+   [...root.children].forEach((n,i)=>n.className=i+1===active?'lit':i+1<active?'past':'');
+ }
+ function summary(c){
+   return t('响 '+c.on+' 小节，静 '+c.off+' 小节，共 '+c.rounds+' 轮',
+    c.on+' on · '+c.off+' silent · '+c.rounds+(c.rounds===1?' round':' rounds'));
+ }
+ function sync(){
+   if(run)return;
+   const c=values();plan=null;status();notify();
+   try{plan=Pulse.build(c)}catch{status(t('速度请输入 40 至 208 的整数。','Enter a whole tempo from 40 to 208.'))}
+   $('start').disabled=$('wav').disabled=$('share').disabled=!plan;
+   if(!plan)sharing(false);
+   refreshURL();
+   $('bpm').setAttribute('aria-invalid',!plan);$('plus').disabled=!!plan&&c.bpm>=208;$('minus').disabled=!!plan&&c.bpm<=40;
+   $('bars').replaceChildren(...Array.from({length:c.on+c.off},(_,i)=>el('i',i<c.on?'':'silent')));
+   $('patternText').textContent=summary(c)+t('，最后加 1 拍。',' + 1 final beat');
+   $('speed').value=plan?c.bpm:90;progress('speed');
+   $('phase').textContent=plan?t('准备练习','Ready'):t('请检查速度','Check tempo');
+   $('cycle').textContent=t(c.beats+' 拍 / 小节',c.beats+' beats / bar');
+   dial(plan?(c.bpm-40)/168:0,plan?c.bpm:'—','BPM');
+   lights(c.beats,1);
+   $('hint').textContent=t('跟着响声数拍。静音后，继续保持原速。','Count along. Keep the same pace in silence.');
+   $('length').textContent=t('全长 ','Total ')+(plan?secs(plan.duration):'—');
+   $('verb').textContent=last?t('再练一次','Play again'):t('开始练习','Start');
+ }
+ function speed(n){
+   $('bpm').value=Math.max(40,Math.min(208,Math.round(n)));
+   sync()
+ }
+ function resetTempo(){tempo=[];$('taptempo').textContent=t('敲击测速','Tap tempo')}
+ function sharing(show){
+   $('share').setAttribute('aria-expanded',String(show));$('sharePanel').hidden=!show;
+   refreshURL()
+ }
+ function refreshURL(){
+   $('copied').textContent='';
+   $('drill').value=plan&&!$('sharePanel').hidden?'https://nnnaughtydog.github.io/shiye-lab/pulse/'+Pulse.fragment(plan.c,en):'';
+ }
+ function setLang(){
+   let c=$('meter').options.length?values():Pulse.defaults,bad=false;
+   try{
+     const link=Pulse.decode(location.hash);en=link.en;
+     if(link.c){c=link.c;$('bpm').value=c.bpm;$('accent').checked=c.accent}
+   }catch{
+     en=location.hash.startsWith('#en/');bad=true;c=Pulse.defaults;
+     $('bpm').value=c.bpm;$('accent').checked=c.accent
+   }
+   document.documentElement.lang=t('zh-CN','en');
+   document.title=t('默拍 · 能留出静音小节的节拍器 | 拾页工坊','Silent Bars · Gap metronome with tap timing | Shiye Lab');
+   for(const [node,s] of translated)node.textContent=en?node.dataset.en:s;
+   $('lang').textContent=t('English','中文');
+   $('pad').setAttribute('aria-label',t('跟拍区，也可按空格键','Tap beat or use Space'));
+   fillChoices(c);resetTempo();sync();report();
+   if(bad)status(t('练习链接无效，已改用默认设置。','Invalid drill link. Default settings loaded.'));
+ }
+ function download(data,name,type){
+   const url=URL.createObjectURL(new Blob([data],{type})),a=el('a','');
+   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),30000)
+ }
+ function rounded(n){return Math.sign(n)*Math.round(Math.abs(n))}
+ function signed(x){
+   if(x===null)return '—';const n=rounded(x);
+   return (n>0?'+':n<0?minusSign:'')+Math.abs(n)+' ms';
+ }
+ function demo(){
+   const p=Pulse.build(Pulse.defaults);
+   const fake=[12,10,18,8,-7,-27,-44,-68,-88,18,7,11,-10,-28,-54,-71,-93,10,16,12,0,-15,-20,-29,-35];
+   return {p,r:Pulse.measure(p,p.events.map((e,i)=>e.ms+fake[i])),finished:true};
+ }
+ function conclusion(r){
+   if(r.guide.hits<3||r.gap.hits<2)return t('每拍都敲一下，有声和静音都跟拍才方便比较。','Tap every beat in both sections for a comparison.');
+   const d=rounded(r.gap.value)-rounded(r.guide.value);
+   const diff=t('和有声拍相比，静音拍的中位数约','Compared with the clicks, the median silent tap was about ');
+   const answer=d?diff+t((d<0?'早 ':'晚 ')+Math.abs(d)+' 毫秒。',Math.abs(d)+(d<0?' ms earlier.':' ms later.')):t('两段的时间偏差中位数相同。','The two median offsets match to the nearest millisecond.');
+   return answer+t(' 负值为早，正值为晚。',' Negative means early. Positive means late.');
+ }
+ function report(){
+   const ex=example?demo():last;
+   $('clear').hidden=!last||!!run;
+   $('demo').hidden=!!last||!!run;
+   $('demo').textContent=example?t('收起示例','Hide example'):t('查看虚构示例','Show example');
+   $('csv').hidden=!ex||!!run||!ex.r.hits;
+   $('empty').hidden=!!ex&&!run&&!!ex.r.hits;
+   $('review').hidden=!$('empty').hidden;
+   if(!$('empty').hidden){
+     $('empty').textContent=run?t('请每拍点一下跟拍区或按空格，结束后看结果。','Tap the pad or Space once per beat. Results appear when you stop.'):
+       ex?(ex.finished?t('练习结束。','Finished. '):t('练习已停止。','Stopped. '))+t('没有匹配到跟拍，本次不估算偏差。也可以只听节拍练习。','No taps matched. No timing estimate. Listening alone is fine.'):
+       t('开始后，每拍点一下跟拍区或按空格。也可以只听节拍，用自己的乐器跟练。','Once you start, tap the pad or press Space on each beat. Or just play along with your instrument.');
+     return
+   }
+   const {p,r,finished}=ex,c=p.c;
+   $('resultTitle').textContent=(example?t('虚构示例','Fictional example'):finished?t('上次练习','Last run'):t('提前停止','Stopped early'))+' · '+c.bpm+' BPM · '+t(c.beats+' 拍',c.beats+' beats')+' · '+summary(c);
+   const metrics=$('numbers');metrics.replaceChildren();
+   for(const [group,label] of [[r.guide,t('有声','Click')],[r.gap,t('静音','Silent')],[r.back,t('回拍','Return')]]){
+     const box=el('div','num');
+     box.append(el('span','',label+t('中位数',' median')),el('strong','',signed(group.value)),
+         el('small','',group.hits+' / '+group.count+t(' 拍',' beats')));metrics.append(box)
+   }
+   const root=$('offsets');root.replaceChildren();
+   for(const part of r.byRound){
+     const row=el('div','offset'),track=el('div','track'),v=part.back.value;
+     if(v!==null){
+       const marker=el('i','');marker.style.left=(50+v*100/p.step)+'%';track.append(marker);
+     }
+     row.append(el('span','',t('回拍 '+part.round,'Return '+part.round)),track,el('span','',part.back.count?signed(v):t('未到','Pending')));root.append(row)
+   }
+   $('takeaway').textContent=conclusion(r);
+   $('footnote').textContent=t('匹配 '+r.hits+' 拍，漏 '+r.missing+' 拍，多敲 '+r.extra+' 次，范围外 '+r.outside+' 次。按最近拍点估算，受设备延迟影响，整拍错位可能看不出来。',
+    r.hits+' matched, '+r.missing+' missed, '+r.extra+' extra, '+r.outside+' outside. Nearest-beat estimate. Device latency affects results and whole-beat slips can be missed.');
+ }
+ function audioTime(ctx,stamp){
+   const now=performance.now();
+   const eventTime=Number.isFinite(stamp)&&stamp>0&&Math.abs(stamp-now)<2000?stamp:now;
+   const clock=ctx.getOutputTimestamp?.();
+   if(clock&&clock.contextTime>0&&clock.performanceTime>0&&Math.abs(clock.performanceTime-now)<350)
+     return clock.contextTime+(eventTime-clock.performanceTime)/1000;
+   return ctx.currentTime+(eventTime-now)/1000;
+ }
+ function elapsed(s,stamp){return 1000*(audioTime(s.ctx,stamp)-s.start)}
+ function stop(finished=false,message=''){
+    if(!run)return;
+    const s=run;run=null;
+    cancelAnimationFrame(raf);clearTimeout(s.timer);clearTimeout(release);
+    if(s.ready){
+      const cutoff=finished?s.p.duration:Math.max(0,elapsed(s),s.taps.at(-1)??0);
+      last={p:s.p,r:Pulse.measure(s.p,s.taps,cutoff),finished}
+    }
+    if(s.ctx){
+       s.ctx.onstatechange=null;
+       try{s.bus?.disconnect();s.ctx.close().catch(()=>{})}catch{}
+    }
+    $('console').classList.remove('running','quiet');$('pad').classList.remove('strike');$('pad').disabled=true;
+    $('controls').disabled=$('lang').disabled=$('reset').disabled=$('share').disabled=false;
+    $('shape').setAttribute('d',playShape);sync();report();
+    if(message)notify(message);
+    if(s.ready){
+      $('phase').textContent=finished?t('本次完成','Complete'):t('练习已停止','Stopped');
+      $('hint').textContent=last.r.hits?t('已匹配 '+last.r.hits+' 拍，下方查看偏差。',last.r.hits+' taps matched. Review below.'):t('这次只听节拍，未记录到匹配的跟拍。','Listening run. No taps matched.');
+    }
+ }
+
+ function draw(s){
+   if(run!==s)return;
+   const p=s.p,c=p.c,ms=elapsed(s);
+   if(ms>=p.duration){stop(true);return}
+   const id=Math.floor(ms/p.step);
+   if(id>=0&&id>s.index){
+     s.index=id;
+     const e=p.events[id],quiet=e.kind==='gap',end=id===p.last;
+     if(quiet){
+       if(!$('console').classList.contains('quiet')){
+         $('console').classList.add('quiet');
+         $('phase').textContent=t('静音中','Silent');
+         $('read').textContent=t('心里数拍','Keep counting');
+         $('unit').textContent=t('保持原速','Hold the tempo');
+         $('hint').textContent=t('继续跟拍，直到节拍器再次响起。','Keep tapping until the click returns.');
+       }
+     }else{
+       $('console').classList.remove('quiet');
+       const phase=end?t('收尾回拍','Final downbeat'):e.kind==='back'?t('回拍','Return'):t('有声','Click');
+       if($('phase').textContent!==phase)$('phase').textContent=phase;
+       $('cycle').textContent=t('第 '+e.round+' / '+c.rounds+' 轮','Round '+e.round+' / '+c.rounds);
+       dial((e.beat-1)/(c.beats-1),e.beat,t('第 '+e.bar+' 小节','BAR '+e.bar));
+       if(end)$('unit').textContent=t('最后一拍','LAST BEAT');
+       lights(c.beats,e.beat);
+       $('hint').textContent=end?t('最后一拍，练习即将结束。','Last click. Finish here.'):t('每拍点一下跟拍区，静音后也要继续。','Tap every beat, even in silence.');
+     }
+   }
+   raf=requestAnimationFrame(()=>draw(s));
+ }
+ function trouble(){return t('无法启动节拍声。请检查浏览器音频权限，或下载 WAV 练习。','Could not play the clicks. Check browser audio settings or use the WAV download.')}
+ const interrupted=()=>t('播放中断，已停止本轮。','Playback interrupted. This run has stopped.');
+ async function start(){
+   if(run||!plan)return;
+   const s=run={p:plan,ready:false,taps:[],index:-1};
+   resetTempo();status();notify();example=false;
+   sharing(false);
+   $('controls').disabled=$('reset').disabled=$('lang').disabled=$('wav').disabled=$('share').disabled=true;
+   $('phase').textContent=t('准备开始','Get ready');$('cycle').textContent=plan.c.bpm+' BPM';
+   $('shape').setAttribute('d','M3 3H17V17H3Z');$('verb').textContent=t('停止','Stop');$('console').classList.add('running');
+   $('hint').textContent=t('听到第一声开始跟拍。','Start tapping on the first click.');
+   report();
+   try{
+     const Ctx=window.AudioContext||window.webkitAudioContext;
+     const ctx=s.ctx=new Ctx({latencyHint:'interactive'});
+     s.timer=setTimeout(()=>{if(run===s&&!s.ready)stop(false,trouble())},4500);
+     await ctx.resume();
+     if(run!==s)return;
+     if(ctx.state!=='running')throw Error('start');
+     clearTimeout(s.timer);
+     ctx.onstatechange=()=>{if(run===s&&ctx.state!=='running')stop(false,interrupted())};
+     const bus=s.bus=ctx.createGain();bus.connect(ctx.destination);bus.gain.value=num('volume')/100;
+     const sounds=[false,true].map(accent=>{
+       const wave=Pulse.tick(ctx.sampleRate,accent);
+       const buf=ctx.createBuffer(1,wave.length,ctx.sampleRate);buf.getChannelData(0).set(wave);
+       return buf
+     });
+     const nodes=[];
+     for(const e of plan.events)if(e.kind!=='gap'){
+       const src=ctx.createBufferSource();src.buffer=sounds[Number(e.accent)];src.connect(bus);nodes.push([src,e.ms]);
+     }
+     s.start=ctx.currentTime+.55;
+     for(const [node,delay] of nodes)node.start(s.start+delay/1000);
+     $('pad').disabled=false;
+     s.ready=true;
+     if(innerWidth<=800)$('console').scrollIntoView({block:'nearest'});
+     draw(s)
+   }catch{if(run===s)stop(false,trouble())}
+ }
+ function hit(event){
+   const s=run;if(!s?.ready)return;
+   const ms=elapsed(s,event.timeStamp);
+   if(s.taps.length>=4096)return;
+   s.taps.push(ms);
+   clearTimeout(release);$('pad').classList.add('strike');
+   release=setTimeout(()=>$('pad').classList.remove('strike'),85)
+ }
+ function changeBpm(dir){resetTempo();speed((plan?.c.bpm||90)+dir)}
+ $('start').onclick=()=>run?stop():start();
+ $('pad').onpointerdown=e=>{if(e.button===0&&e.isPrimary){e.preventDefault();hit(e)}};
+ $('pad').onclick=e=>{if(e.detail===0)hit(e)};
+ $('pad').oncontextmenu=e=>e.preventDefault();
+ document.addEventListener('keydown',e=>{
+   if(!run||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+   if(e.key==='Escape'){e.preventDefault();stop();return}
+   if(e.code==='Space'||e.key===' '){e.preventDefault();if(!e.repeat)hit(e)}
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)stop(false,interrupted())});
+ window.addEventListener('pagehide',()=>{if(run)stop(false,interrupted())});
+ $('lang').onclick=()=>{location.hash=plan&&location.hash.includes('/')?Pulse.fragment(plan.c,!en):en?'zh':'en'};
+ window.addEventListener('hashchange',()=>{if(run)stop();setLang()});
+ $('reset').onclick=()=>{if(run)return;fillChoices(Pulse.defaults);$('accent').checked=true;resetTempo();speed(Pulse.defaults.bpm)};
+ $('bpm').oninput=()=>{resetTempo();sync()};
+ $('speed').oninput=()=>{resetTempo();speed(num('speed'))};
+ $('minus').onclick=()=>changeBpm(-1);$('plus').onclick=()=>changeBpm(1);
+ for(const id of [...Object.values(fields),'accent'])$(id).onchange=()=>{resetTempo();sync()};
+ $('volume').oninput=()=>{
+    progress('volume');$('level').textContent=num('volume')+'%';
+    if(run?.bus)run.bus.gain.setTargetAtTime(num('volume')/100,run.ctx.currentTime,.008)
+ };
+ $('taptempo').onclick=e=>{
+   const now=e.timeStamp||performance.now();
+   if(tempo.length&&now-tempo.at(-1)>2130)tempo=[];
+   tempo.push(now);tempo=tempo.slice(-8);
+   if(tempo.length<3){status(t('再敲 '+(3-tempo.length)+' 下。', (3-tempo.length)+' more to set the tempo.'),true);return}
+   const bpm=Pulse.detect(tempo);
+   if(bpm===null||bpm<40||bpm>208){status(t('测速超出 40–208 BPM，请重新敲击。','Outside 40–208 BPM. Tap again.'));resetTempo();return}
+   speed(bpm);status(t('已设为 ','Tempo set to ')+bpm+' BPM',true)
+ };
+ $('demo').onclick=()=>{example=!example;report()};
+ $('clear').onclick=()=>{if(!run){last=null;example=false;sync();report()}};
+ $('offline').onclick=()=>download(source,'silent-bars.html','text/html;charset=utf-8');
+ $('share').onclick=()=>{if(!run&&plan)sharing($('sharePanel').hidden)};
+ $('drill').onclick=()=>$('drill').select();
+ $('copy').onclick=async()=>{
+    const field=$('drill'),url=field.value;
+    if(!url||!plan||run)return;
+    field.select();
+    try{await navigator.clipboard.writeText(url);if(url===field.value)$('copied').textContent=t('已复制链接。','Link copied.')}
+    catch{if(url===field.value)$('copied').textContent=t('请手动复制选中的链接。','Copy the selected link manually.')}
+ };
+ $('wav').onclick=()=>{
+   if(!plan||run)return;
+   const c=plan.c;
+   try{download(Pulse.wav(plan),'silent-bars-'+c.bpm+'bpm-'+c.beats+'beats-'+c.on+'on-'+c.off+'off-x'+c.rounds+'.wav','audio/wav')}
+   catch{notify(t('无法生成音轨，请减少轮数后重试。','WAV export failed. Try fewer rounds.'))}
+ };
+ $('csv').onclick=()=>{
+   const session=example?demo():last;
+   if(!session?.r.hits)return;
+   download(Pulse.csv(session.p,session.r),'silent-bars-'+(example?'demo-':'')+session.p.c.bpm+'bpm.csv','text/csv;charset=utf-8')
+ };
+ setLang();$('volume').oninput()
+})();
+</script>
+</body></html>
